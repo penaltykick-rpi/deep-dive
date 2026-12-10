@@ -6,25 +6,23 @@
   <title>DEEP DIVE // Trench Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --blue-soft: #6495ed;
+      --blue-soft: #6b9ef5;
       --blue-mid: #3b6998;
       --blue-deep: #1b365d;
       --berry-muted: #a64d63;
-      --berry-soft: #c46d82;
+      --berry-soft: #c97389;
       --plum-muted: #7c5c99;
-      --slate-dark: #070d19;
-      --panel-bg: rgba(8, 17, 34, 0.88);
-      --text-main: #e6edf7;
-      --text-dim: #94a7c2;
+      --slate-dark: #060b16;
+      --panel-bg: rgba(8, 16, 32, 0.84);
+      --text-main: #edf2fa;
+      --text-dim: #97a9c4;
     }
 
     * {
       box-sizing: border-box;
-      font-family: "Press Start 2P", monospace;
-      image-rendering: pixelated;
     }
 
     html, body {
@@ -35,6 +33,11 @@
       overflow: hidden;
       background: var(--slate-dark);
       color: var(--text-main);
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    .px-font {
+      font-family: "Press Start 2P", monospace;
     }
 
     #dive-canvas {
@@ -69,22 +72,25 @@
     }
 
     .hud-pill {
-      background: rgba(7, 15, 30, 0.86);
-      border: 2px solid rgba(100, 149, 237, 0.45);
-      border-radius: 12px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      padding: 9px 12px;
+      background: rgba(7, 15, 30, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(125, 169, 245, 0.28);
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      padding: 9px 14px;
       font-size: 0.56rem;
       color: var(--text-dim);
       transition: border-color 0.25s ease, transform 0.2s ease;
     }
 
     .hud-pill strong {
-      color: #8ab4f8;
+      color: #96bdfc;
+      margin-left: 4px;
     }
 
     .hud-pill.record-flash {
-      border-color: #c46d82;
+      border-color: var(--berry-soft);
+      box-shadow: 0 0 24px rgba(166, 77, 99, 0.35);
     }
 
     .ctrl-strip {
@@ -94,19 +100,20 @@
     }
 
     .px-btn {
-      background: rgba(11, 22, 44, 0.88);
-      border: 2px solid rgba(100, 149, 237, 0.35);
-      border-radius: 12px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      background: rgba(10, 20, 40, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(125, 169, 245, 0.22);
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
       color: var(--text-dim);
-      padding: 9px 11px;
+      padding: 9px 12px;
       font-size: 0.5rem;
       cursor: pointer;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .px-btn:hover:not(:disabled) {
-      border-color: var(--blue-soft);
+      border-color: rgba(150, 189, 252, 0.55);
       color: var(--text-main);
       transform: translateY(-1px);
     }
@@ -116,8 +123,8 @@
     }
 
     .px-btn.active {
-      background: linear-gradient(135deg, rgba(59, 105, 152, 0.65), rgba(166, 77, 99, 0.55));
-      border-color: #8ab4f8;
+      background: linear-gradient(135deg, rgba(59, 105, 152, 0.58), rgba(166, 77, 99, 0.48));
+      border-color: rgba(150, 189, 252, 0.65);
       color: #f8fafc;
     }
 
@@ -130,28 +137,29 @@
       width: calc(100% - 32px);
       max-width: 720px;
       background: var(--panel-bg);
-      border: 2px solid rgba(100, 149, 237, 0.42);
-      border-radius: 18px;
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(125, 169, 245, 0.3);
+      border-radius: 22px;
       box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      padding: 18px 20px;
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 20px 22px;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
     }
 
     .round-dock.nudge {
-      animation: softNudge 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: softNudge 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes softNudge {
-      0% { transform: translate(calc(-50% - 4px), 0); }
-      35% { transform: translate(calc(-50% + 4px), 0); }
+      0% { transform: translate(calc(-50% - 5px), 0); }
+      35% { transform: translate(calc(-50% + 5px), 0); }
       70% { transform: translate(calc(-50% - 2px), 0); }
       100% { transform: translate(-50%, 0); }
     }
 
     .prompt-line {
-      margin: 0 0 14px;
+      margin: 0 0 15px;
       font-size: 0.78rem;
       line-height: 1.65;
       color: var(--text-main);
@@ -169,20 +177,20 @@
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: conic-gradient(#6495ed 360deg, rgba(30, 58, 95, 0.32) 0deg);
+      background: conic-gradient(#7aa7f5 360deg, rgba(125, 169, 245, 0.14) 0deg);
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
       transition: box-shadow 0.25s ease, transform 0.25s ease;
     }
 
     .revolving-timer::before {
       content: "";
       position: absolute;
-      inset: 5px;
+      inset: 4px;
       border-radius: 50%;
       background: #081224;
-      border: 1px solid rgba(138, 180, 248, 0.25);
+      border: 1px solid rgba(150, 189, 252, 0.2);
     }
 
     .revolving-timer span {
@@ -194,12 +202,12 @@
     }
 
     .revolving-timer.warning {
-      box-shadow: 0 6px 20px rgba(166, 77, 99, 0.45);
-      animation: calmPulse 0.85s ease-in-out infinite;
+      box-shadow: 0 8px 24px rgba(196, 115, 137, 0.42);
+      animation: calmPulse 0.9s ease-in-out infinite;
     }
 
     .revolving-timer.warning span {
-      color: #e598aa;
+      color: #e89eb1;
     }
 
     @keyframes calmPulse {
@@ -210,36 +218,42 @@
     input[type="text"] {
       flex: 1;
       min-width: 0;
-      padding: 12px 14px;
-      border: 2px solid rgba(100, 149, 237, 0.38);
-      border-radius: 12px;
-      background: rgba(5, 11, 22, 0.92);
+      padding: 13px 15px;
+      border: 1px solid rgba(125, 169, 245, 0.28);
+      border-radius: 14px;
+      background: rgba(5, 11, 22, 0.82);
       color: var(--text-main);
-      font-size: 0.64rem;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 0.98rem;
+      font-weight: 500;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
+    input[type="text"]::placeholder {
+      color: rgba(151, 169, 196, 0.55);
+    }
+
     input[type="text"]:focus {
-      border-color: #8ab4f8;
-      box-shadow: 0 0 0 3px rgba(100, 149, 237, 0.18);
+      border-color: #96bdfc;
+      box-shadow: 0 0 0 3px rgba(107, 158, 245, 0.16);
     }
 
     .go-btn {
       flex-shrink: 0;
-      padding: 12px 16px;
-      border: 2px solid rgba(138, 180, 248, 0.55);
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2b5876, #3b6998);
+      padding: 13px 18px;
+      border: 1px solid rgba(150, 189, 252, 0.45);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #274c77, #3a689c);
       color: #f8fafc;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
     }
 
     .go-btn:hover:not(:disabled) {
-      filter: brightness(1.12);
+      filter: brightness(1.14);
       transform: translateY(-1px);
     }
 
@@ -254,10 +268,10 @@
 
     .retry-note {
       margin-top: 10px;
-      font-size: 0.5rem;
-      line-height: 1.55;
-      color: #d993a4;
-      transition: opacity 0.2s ease;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #df98aa;
+      min-height: 0;
     }
 
     .popup-backdrop {
@@ -267,8 +281,8 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(4, 9, 18, 0.58);
-      backdrop-filter: blur(2px);
+      background: rgba(4, 9, 18, 0.56);
+      backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.24s ease;
@@ -281,12 +295,12 @@
 
     .lock-popup {
       width: 100%;
-      max-width: 460px;
-      background: linear-gradient(160deg, rgba(11, 23, 46, 0.96), rgba(7, 13, 25, 0.97));
-      border: 2px solid rgba(138, 180, 248, 0.55);
-      border-radius: 20px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
-      padding: 24px 22px;
+      max-width: 450px;
+      background: linear-gradient(160deg, rgba(12, 25, 50, 0.95), rgba(7, 13, 25, 0.97));
+      border: 1px solid rgba(150, 189, 252, 0.42);
+      border-radius: 24px;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.75);
+      padding: 26px 24px;
       text-align: center;
       transform: translateY(14px) scale(0.96);
       opacity: 0;
@@ -300,51 +314,52 @@
 
     .popup-tag {
       display: inline-block;
-      padding: 6px 10px;
-      border-radius: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
       border: 1px solid currentColor;
-      font-size: 0.52rem;
-      margin-bottom: 12px;
-      background: rgba(15, 29, 56, 0.75);
+      font-size: 0.5rem;
+      margin-bottom: 14px;
+      background: rgba(16, 32, 62, 0.72);
     }
 
     .popup-answer {
       margin: 0 0 10px;
-      font-size: 0.84rem;
-      line-height: 1.55;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.35;
       color: var(--text-main);
     }
 
     .popup-gain {
-      margin: 0 0 18px;
-      font-size: 0.62rem;
+      margin: 0 0 20px;
+      font-size: 0.6rem;
       line-height: 1.6;
-      color: #8ab4f8;
+      color: #96bdfc;
     }
 
-    .tier-100 { color: #93c5fd; }
-    .tier-85 { color: #b794f4; }
-    .tier-60 { color: #6495ed; }
-    .tier-30 { color: #79b8d1; }
-    .tier-15 { color: #d48c9e; }
+    .tier-100 { color: #a3c6ff; }
+    .tier-85 { color: #c3a3f5; }
+    .tier-60 { color: #7aa7f5; }
+    .tier-30 { color: #8bc2db; }
+    .tier-15 { color: #de96a8; }
     .tier-10 { color: #cbd5e1; }
-    .tier-0 { color: #c46d82; }
+    .tier-0 { color: #c97389; }
 
     .next-round-btn {
       width: 100%;
-      padding: 12px 14px;
-      border: 2px solid rgba(138, 180, 248, 0.55);
-      border-radius: 12px;
-      background: linear-gradient(135deg, #24476e, #345d8a);
+      padding: 13px 16px;
+      border: 1px solid rgba(150, 189, 252, 0.45);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #24476e, #366294);
       color: #f8fafc;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
     }
 
     .next-round-btn:hover {
-      filter: brightness(1.12);
+      filter: brightness(1.14);
       transform: translateY(-1px);
     }
 
@@ -355,8 +370,8 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(4, 9, 18, 0.72);
-      backdrop-filter: blur(2px);
+      background: rgba(4, 9, 18, 0.7);
+      backdrop-filter: blur(5px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.26s ease;
@@ -370,11 +385,11 @@
     .summary-card {
       width: 100%;
       max-width: 560px;
-      background: linear-gradient(165deg, rgba(11, 22, 44, 0.97), rgba(6, 12, 24, 0.98));
-      border: 2px solid rgba(138, 180, 248, 0.5);
-      border-radius: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-      padding: 24px 22px;
+      background: linear-gradient(165deg, rgba(12, 24, 48, 0.96), rgba(6, 12, 24, 0.98));
+      border: 1px solid rgba(150, 189, 252, 0.38);
+      border-radius: 24px;
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.8);
+      padding: 26px 24px;
       transform: translateY(16px) scale(0.97);
       opacity: 0;
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
@@ -387,13 +402,13 @@
 
     .summary-card h2 {
       margin: 0 0 8px;
-      font-size: 0.86rem;
-      color: #93c5fd;
+      font-size: 0.84rem;
+      color: #a3c6ff;
     }
 
     .summary-card p {
       margin: 0 0 16px;
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       line-height: 1.6;
       color: var(--text-dim);
     }
@@ -413,13 +428,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: linear-gradient(90deg, rgba(36, 71, 110, 0.34), rgba(124, 92, 153, 0.16));
-      border: 1px solid rgba(138, 180, 248, 0.35);
-      font-size: 0.5rem;
-      line-height: 1.5;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(36, 71, 110, 0.32), rgba(124, 92, 153, 0.15));
+      border: 1px solid rgba(150, 189, 252, 0.24);
+      font-size: 0.88rem;
+      font-weight: 600;
       opacity: 0;
       transform: translateY(10px);
       transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -432,23 +447,24 @@
     }
 
     .dive-log-item.miss-row {
-      border-color: rgba(196, 109, 130, 0.35);
-      background: linear-gradient(90deg, rgba(120, 48, 68, 0.24), rgba(15, 23, 42, 0.45));
+      border-color: rgba(201, 115, 137, 0.28);
+      background: linear-gradient(90deg, rgba(120, 48, 68, 0.22), rgba(15, 23, 42, 0.42));
     }
 
     .dive-log-badge {
-      padding: 5px 8px;
-      border-radius: 10px;
-      background: rgba(36, 71, 110, 0.6);
-      border: 1px solid rgba(138, 180, 248, 0.4);
-      color: #e6edf7;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(36, 71, 110, 0.55);
+      border: 1px solid rgba(150, 189, 252, 0.32);
+      color: #edf2fa;
+      font-size: 0.5rem;
       white-space: nowrap;
     }
 
     .dive-log-item.miss-row .dive-log-badge {
-      background: rgba(120, 48, 68, 0.5);
-      border-color: rgba(196, 109, 130, 0.5);
-      color: #e5a9b8;
+      background: rgba(120, 48, 68, 0.45);
+      border-color: rgba(201, 115, 137, 0.42);
+      color: #ebb2c0;
     }
 
     @media (max-width: 540px) {
@@ -472,13 +488,13 @@
   <canvas id="dive-canvas"></canvas>
 
   <div class="top-bar">
-    <div class="hud-strip">
-      <div id="depth-pill" class="hud-pill">DEPTH <strong id="depth-val">0m</strong></div>
-      <div class="hud-pill">ROUND <strong id="round-val">1/7</strong></div>
-      <div id="best-pill" class="hud-pill">BEST <strong id="best-val">0m</strong></div>
+    <div class="hud-strip px-font">
+      <div id="depth-pill" class="hud-pill">DEPTH<strong id="depth-val">0m</strong></div>
+      <div class="hud-pill">ROUND<strong id="round-val">1/7</strong></div>
+      <div id="best-pill" class="hud-pill">BEST<strong id="best-val">0m</strong></div>
     </div>
 
-    <div class="ctrl-strip">
+    <div class="ctrl-strip px-font">
       <button id="mode-dive" class="px-btn active" type="button">7-DIVE</button>
       <button id="mode-endless" class="px-btn" type="button">INFINITE</button>
       <button id="timer-toggle" class="px-btn" type="button">TIMER:ON</button>
@@ -487,14 +503,14 @@
   </div>
 
   <main id="round-dock" class="round-dock">
-    <h1 id="prompt-text" class="prompt-line">Loading trench dive...</h1>
+    <h1 id="prompt-text" class="prompt-line px-font">Loading trench dive...</h1>
 
     <form id="guess-form" class="guess-row" novalidate>
-      <input id="guess-input" type="text" placeholder="Type answer (typos ok)..." autocomplete="off" />
-      <div id="revolving-timer" class="revolving-timer">
+      <input id="guess-input" type="text" placeholder="Type your answer (typos forgiven)..." autocomplete="off" />
+      <div id="revolving-timer" class="revolving-timer px-font">
         <span id="timer-val">25s</span>
       </div>
-      <button id="guess-btn" class="go-btn" type="submit">TRY</button>
+      <button id="guess-btn" class="go-btn px-font" type="submit">TRY</button>
     </form>
 
     <div id="retry-note" class="retry-note"></div>
@@ -502,275 +518,299 @@
 
   <div id="popup-backdrop" class="popup-backdrop">
     <div id="lock-popup" class="lock-popup">
-      <div id="popup-tag" class="popup-tag">LOCKED IN</div>
+      <div id="popup-tag" class="popup-tag px-font">LOCKED IN</div>
       <h2 id="popup-answer" class="popup-answer">—</h2>
-      <p id="popup-gain" class="popup-gain">+0m</p>
-      <button id="next-btn" class="next-round-btn" type="button">NEXT ROUND &gt;&gt;</button>
+      <p id="popup-gain" class="popup-gain px-font">+0m</p>
+      <button id="next-btn" class="next-round-btn px-font" type="button">NEXT ROUND &gt;&gt;</button>
     </div>
   </div>
 
   <section id="summary-modal" class="summary-modal">
     <div class="summary-card">
-      <h2 id="summary-title">TRENCH LOG COMPLETE</h2>
-      <p id="summary-depth">Reached 0m</p>
+      <h2 id="summary-title" class="px-font">TRENCH LOG COMPLETE</h2>
+      <p id="summary-depth" class="px-font">Reached 0m</p>
       <ul id="summary-rows" class="summary-rows"></ul>
-      <button id="restart-btn" class="go-btn" style="width: 100%;" type="button">DIVE AGAIN</button>
+      <button id="restart-btn" class="go-btn px-font" style="width: 100%;" type="button">DIVE AGAIN</button>
     </div>
   </section>
 
   <script>
     // ==========================================================
-    // 1. ATMOSPHERIC TRENCH WORLD WITH ORGANIC VARIATION
+    // 1. HIGH-DPI SMOOTH TRENCH CANVAS (NO CHUNKY PIXELATION)
     // ==========================================================
     const canvas = document.getElementById("dive-canvas");
     const ctx = canvas.getContext("2d");
 
-    let pxW = 0;
-    let pxH = 0;
-    const PX_SCALE = 4;
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     function resizeWorld() {
-      pxW = Math.ceil(window.innerWidth / PX_SCALE);
-      pxH = Math.ceil(window.innerHeight / PX_SCALE);
-      canvas.width = pxW;
-      canvas.height = pxH;
-      ctx.imageSmoothingEnabled = false;
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener("resize", resizeWorld);
     resizeWorld();
 
-    let visualDepthPx = 0;
-    let targetDepthPx = 0;
+    let visualDepth = 0;
+    let targetDepth = 0;
+    let dropSpeed = 0;
     let displayedMeters = 0;
     let depthMeters = 0;
-    let dropVelocityPx = 0;
     let subNudge = 0;
     let tick = 0;
 
-    const bubbles = Array.from({ length: 48 }, () => ({
-      x: Math.random() * 400,
-      y: Math.random() * 300,
-      size: Math.random() > 0.72 ? 2 : 1,
-      speed: 0.25 + Math.random() * 0.45
+    const particles = Array.from({ length: 65 }, () => ({
+      x: Math.random() * 1920,
+      y: Math.random() * 1080,
+      r: 1 + Math.random() * 2.2,
+      speed: 0.35 + Math.random() * 0.65,
+      alpha: 0.14 + Math.random() * 0.28
     }));
 
-    const fishColors = ["#5c88c4", "#7c5c99", "#a64d63", "#4c72a8", "#8fa8cc"];
-    const fishes = Array.from({ length: 12 }, (_, i) => ({
-      x: Math.random() * 400,
-      y: 25 + Math.random() * 210,
-      dir: Math.random() > 0.5 ? 1 : -1,
-      speed: 0.22 + Math.random() * 0.35,
-      color: fishColors[i % fishColors.length]
+    const jellies = Array.from({ length: 7 }, (_, i) => ({
+      xRatio: 0.2 + ((i * 0.11) % 0.6),
+      yOffset: i * 190,
+      radius: 10 + (i % 3) * 4,
+      hue: i % 2 === 0 ? "rgba(125, 169, 245, 0.24)" : "rgba(196, 115, 137, 0.22)"
     }));
-
-    const SUB = [
-      "......BBBB......",
-      ".....BBBBBB.....",
-      "....RRRRRRRR....",
-      "..RRRRRRRRRRRR..",
-      "BBRRRRBBBRRBBBRR",
-      "BBRRRRBBBRRBBBRR",
-      "..DDDDDDDDDDDD..",
-      "....DDDDDDDD...."
-    ];
-    const SUB_PAL = { R: "#a64d63", D: "#6e3242", B: "#6495ed" };
-
-    function hashTile(n) {
-      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
-      return x - Math.floor(x);
-    }
 
     function triggerDiveDrop(metersGained) {
-      targetDepthPx += Math.max(28, metersGained * 0.26);
-      dropVelocityPx = Math.min(10, 3.8 + metersGained * 0.009);
+      targetDepth += Math.max(120, metersGained * 0.9);
+      dropSpeed = Math.min(26, 11 + metersGained * 0.02);
     }
 
-    function drawSub(cx, cy) {
-      const bob = Math.sin(tick * 0.065) * 1.8;
-      const tilt = Math.min(2, Math.round(dropVelocityPx * 0.35));
-      const jitter = subNudge > 0 ? Math.sin(tick * 0.9) * 1.2 : 0;
-      const x = Math.floor(cx - 8 + jitter);
-      const y = Math.floor(cy - 4 + bob + tilt);
+    function drawSubmarine(cx, cy) {
+      const bob = Math.sin(tick * 0.05) * 5;
+      const pitch = Math.min(0.14, dropSpeed * 0.006);
+      const shakeX = subNudge > 0 ? Math.sin(tick * 1.1) * 4 : 0;
 
-      ctx.fillStyle = tick % 6 < 3 ? "#8ab4f8" : "#24476e";
-      ctx.fillRect(x - 2, y + 3, 2, 3);
+      ctx.save();
+      ctx.translate(cx + shakeX, cy + bob);
+      ctx.rotate(pitch);
 
-      for (let r = 0; r < SUB.length; r++) {
-        for (let c = 0; c < SUB[r].length; c++) {
-          const k = SUB[r][c];
-          if (SUB_PAL[k]) {
-            ctx.fillStyle = SUB_PAL[k];
-            ctx.fillRect(x + c, y + r, 1, 1);
-          }
-        }
-      }
+      // Soft ambient aura around sub
+      const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 88);
+      glow.addColorStop(0, "rgba(125, 169, 245, 0.18)");
+      glow.addColorStop(1, "rgba(125, 169, 245, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.fillStyle = "rgba(138, 180, 248, 0.11)";
-      for (let i = 1; i <= 15; i++) {
-        ctx.fillRect(x + 16 + i, y + 4 - Math.floor(i / 5), 1, 2 + Math.floor(i / 4) * 2);
-      }
+      // Forward searchlight beam
+      const beam = ctx.createLinearGradient(34, 0, 145, 0);
+      beam.addColorStop(0, "rgba(163, 198, 255, 0.22)");
+      beam.addColorStop(1, "rgba(163, 198, 255, 0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(34, -4);
+      ctx.lineTo(145, -28);
+      ctx.lineTo(145, 28);
+      ctx.lineTo(34, 6);
+      ctx.closePath();
+      ctx.fill();
 
+      // Rear propeller blades
+      const bladeH = Math.max(2, Math.abs(Math.cos(tick * 0.35)) * 12);
+      ctx.fillStyle = "#96bdfc";
+      ctx.fillRect(-44, -bladeH / 2, 4, bladeH);
+
+      // Conning tower
+      ctx.fillStyle = "#4b77ab";
+      ctx.beginPath();
+      ctx.roundRect(-10, -22, 20, 12, 5);
+      ctx.fill();
+
+      // Main hull (muted slate-cobalt & dusty berry trim)
+      const hullGrad = ctx.createLinearGradient(0, -14, 0, 16);
+      hullGrad.addColorStop(0, "#769fe0");
+      hullGrad.addColorStop(0.55, "#365e8c");
+      hullGrad.addColorStop(1, "#223b5c");
+      ctx.fillStyle = hullGrad;
+      ctx.beginPath();
+      ctx.roundRect(-38, -13, 76, 26, 13);
+      ctx.fill();
+
+      // Muted berry accent stripe
+      ctx.fillStyle = "#a64d63";
+      ctx.beginPath();
+      ctx.roundRect(-28, 2, 56, 5, 2.5);
+      ctx.fill();
+
+      // Porthole window
+      ctx.fillStyle = "#11223b";
+      ctx.beginPath();
+      ctx.arc(14, -2, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#b8d4ff";
+      ctx.beginPath();
+      ctx.arc(14, -2, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
       if (subNudge > 0) subNudge--;
     }
 
-    function drawCoralCluster(baseX, baseY, seedVal) {
-      const sway = Math.round(Math.sin(tick * 0.045 + seedVal) * 1);
-      if (seedVal % 3 === 0) {
-        ctx.fillStyle = "#8c3b52";
-        ctx.fillRect(baseX, baseY - 6, 2, 6);
-        ctx.fillRect(baseX - 2, baseY - 9, 2, 4);
-        ctx.fillRect(baseX + 2, baseY - 10, 2, 5);
-        ctx.fillStyle = "#bd687e";
-        ctx.fillRect(baseX - 2, baseY - 10, 2, 1);
-        ctx.fillRect(baseX + 2, baseY - 11, 2, 1);
-      } else if (seedVal % 3 === 1) {
-        ctx.fillStyle = "#2b4c7e";
-        ctx.fillRect(baseX, baseY - 5, 2, 5);
-        ctx.fillRect(baseX + 3, baseY - 8, 2, 8);
-        ctx.fillRect(baseX + 6, baseY - 4, 2, 4);
-        ctx.fillStyle = "#5c88c4";
-        ctx.fillRect(baseX + sway, baseY - 6, 2, 1);
-        ctx.fillRect(baseX + 3 + sway, baseY - 9, 2, 1);
-      } else {
-        ctx.fillStyle = "#5a4278";
-        ctx.fillRect(baseX, baseY - 5, 2, 5);
-        ctx.fillRect(baseX + 3, baseY - 7, 2, 7);
-        ctx.fillStyle = "#8b6fb0";
-        ctx.fillRect(baseX + 3 + sway, baseY - 8, 2, 1);
-      }
-    }
+    function drawTrenchEnvironment() {
+      const canyonNarrow = Math.min(1, 0.25 + depthMeters / 2400);
+      const baseWall = Math.max(48, viewW * 0.19 * canyonNarrow);
+      const segH = 90;
+      const scroll = ((visualDepth % segH) + segH) % segH;
+      const startIdx = Math.floor(-visualDepth / segH);
 
-    function drawTrenchWallsAndFloor() {
-      const wallFactor = Math.min(1, 0.25 + depthMeters / 2200);
-      const maxWallW = Math.max(12, Math.floor(pxW * 0.24 * wallFactor));
-      const tileH = 24;
-      const scrollY = ((visualDepthPx % tileH) + tileH) % tileH;
-      const firstBand = Math.floor(-visualDepthPx / tileH);
-
-      for (let i = -1; i < Math.ceil(pxH / tileH) + 2; i++) {
-        const bandIndex = firstBand + i;
-        const r1 = hashTile(bandIndex * 3 + 1);
-        const r2 = hashTile(bandIndex * 7 + 5);
-        const sy = Math.floor(i * tileH + scrollY);
-        const stepIn = Math.floor(Math.sin(bandIndex * 0.85) * 5 + (r1 - 0.5) * 4);
-        const leftW = Math.max(8, maxWallW + stepIn);
-        const rightW = Math.max(8, maxWallW - stepIn);
-
-        ctx.fillStyle = "#081020";
-        ctx.fillRect(0, sy, leftW, tileH);
-        ctx.fillStyle = bandIndex % 2 === 0 ? "#16294a" : "#13223e";
-        ctx.fillRect(0, sy, leftW - 3, 6);
-        ctx.fillStyle = "#1e3354";
-        ctx.fillRect(leftW - 3, sy + 2, 3, tileH - 4);
-
-        ctx.fillStyle = "#081020";
-        ctx.fillRect(pxW - rightW, sy, rightW, tileH);
-        ctx.fillStyle = bandIndex % 2 === 0 ? "#13223e" : "#16294a";
-        ctx.fillRect(pxW - rightW + 3, sy, rightW - 3, 6);
-        ctx.fillStyle = "#1e3354";
-        ctx.fillRect(pxW - rightW, sy + 2, 3, tileH - 4);
-
-        if (r1 > 0.28) {
-          drawCoralCluster(leftW - 2, sy + 14, Math.abs(bandIndex));
+      // Left and right sculpted trench walls
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        if (side === -1) {
+          ctx.moveTo(0, -segH);
+          for (let i = -1; i <= Math.ceil(viewH / segH) + 2; i++) {
+            const idx = startIdx + i;
+            const curve = Math.sin(idx * 0.72) * 24 + Math.cos(idx * 1.4) * 10;
+            const x = Math.max(24, baseWall + curve);
+            const y = i * segH + scroll;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(0, viewH + segH);
+        } else {
+          ctx.moveTo(viewW, -segH);
+          for (let i = -1; i <= Math.ceil(viewH / segH) + 2; i++) {
+            const idx = startIdx + i;
+            const curve = Math.sin(idx * 0.72 + 1.8) * 24 + Math.cos(idx * 1.2) * 10;
+            const x = Math.min(viewW - 24, viewW - baseWall + curve);
+            const y = i * segH + scroll;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(viewW, viewH + segH);
         }
-        if (r2 > 0.28) {
-          drawCoralCluster(pxW - rightW - 4, sy + 20, Math.abs(bandIndex) + 2);
-        }
+        ctx.closePath();
 
-        // Subtle horizontal depth marker bar every 5 bands
-        if (Math.abs(bandIndex) % 5 === 0) {
-          ctx.fillStyle = "rgba(138, 180, 248, 0.08)";
-          ctx.fillRect(leftW + 4, sy + 10, 6, 1);
-          ctx.fillRect(pxW - rightW - 10, sy + 10, 6, 1);
-        }
+        const wallGrad = ctx.createLinearGradient(
+          side === -1 ? 0 : viewW,
+          0,
+          side === -1 ? baseWall + 30 : viewW - baseWall - 30,
+          0
+        );
+        wallGrad.addColorStop(0, "#070e1d");
+        wallGrad.addColorStop(0.7, "#112240");
+        wallGrad.addColorStop(1, "#1b335c");
+        ctx.fillStyle = wallGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(125, 169, 245, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
 
-      if (dropVelocityPx > 0.6) {
-        ctx.fillStyle = "rgba(138, 180, 248, 0.16)";
-        for (let i = 0; i < 14; i++) {
-          const sx = Math.floor(((i * 37 + tick * 11) % (pxW - 24)) + 12);
-          const sy = Math.floor(((tick * 9 + i * 53) % pxH));
-          ctx.fillRect(sx, sy, 1, 10);
+      // Soft coral fronds & glowing polyps along the trench walls
+      for (let i = -1; i <= Math.ceil(viewH / segH) + 1; i++) {
+        const idx = startIdx + i;
+        const y = i * segH + scroll + 42;
+        const sway = Math.sin(tick * 0.035 + idx) * 4;
+
+        // Left coral
+        const lx = Math.max(28, baseWall + Math.sin(idx * 0.72) * 24) - 4;
+        ctx.strokeStyle = idx % 2 === 0 ? "#b85d75" : "#6b8fd6";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(lx, y);
+        ctx.quadraticCurveTo(lx + 10, y - 10, lx + 16 + sway, y - 18);
+        ctx.stroke();
+
+        ctx.fillStyle = idx % 2 === 0 ? "#dea0b0" : "#9ec0ff";
+        ctx.beginPath();
+        ctx.arc(lx + 16 + sway, y - 18, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Right coral
+        const rx = Math.min(viewW - 28, viewW - baseWall + Math.sin(idx * 0.72 + 1.8) * 24) + 4;
+        ctx.strokeStyle = idx % 2 === 0 ? "#6b8fd6" : "#b85d75";
+        ctx.beginPath();
+        ctx.moveTo(rx, y + 16);
+        ctx.quadraticCurveTo(rx - 10, y + 6, rx - 16 - sway, y - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = idx % 2 === 0 ? "#9ec0ff" : "#dea0b0";
+        ctx.beginPath();
+        ctx.arc(rx - 16 - sway, y - 2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle depth tick lines in open trench
+        if (Math.abs(idx) % 4 === 0) {
+          ctx.strokeStyle = "rgba(150, 189, 252, 0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(lx + 14, y);
+          ctx.lineTo(lx + 26, y);
+          ctx.moveTo(rx - 14, y);
+          ctx.lineTo(rx - 26, y);
+          ctx.stroke();
         }
       }
 
-      const floorY = pxH - 18;
-      ctx.fillStyle = "#060c18";
-      ctx.fillRect(0, floorY, pxW, 18);
-      ctx.fillStyle = "#1d3a66";
-      for (let x = 0; x < pxW; x += 8) {
-        const hBump = ((x * 7) % 5);
-        ctx.fillRect(x, floorY - hBump, 6, 2 + hBump);
-      }
-      for (let x = 18; x < pxW - 18; x += 32) {
-        drawCoralCluster(x, floorY, Math.floor(x / 32) + 1);
+      // Drifting ambient jellies in background
+      for (const j of jellies) {
+        const jy = ((j.yOffset + visualDepth * 0.35 + Math.sin(tick * 0.02 + j.yOffset) * 14) % (viewH + 120) + (viewH + 120)) % (viewH + 120) - 60;
+        const jx = viewW * j.xRatio + Math.cos(tick * 0.018 + j.yOffset) * 18;
+        ctx.fillStyle = j.hue;
+        ctx.beginPath();
+        ctx.arc(jx, jy, j.radius, Math.PI, 0);
+        ctx.fill();
       }
     }
 
     function renderDive() {
       tick++;
-      const diff = targetDepthPx - visualDepthPx;
-      if (Math.abs(diff) > 0.04) {
-        visualDepthPx += diff * 0.11;
+
+      const diff = targetDepth - visualDepth;
+      if (Math.abs(diff) > 0.08) {
+        visualDepth += diff * 0.1;
       } else {
-        visualDepthPx = targetDepthPx;
+        visualDepth = targetDepth;
       }
-      dropVelocityPx *= 0.92;
+      dropSpeed *= 0.93;
 
       if (displayedMeters !== depthMeters) {
         const mDiff = depthMeters - displayedMeters;
-        displayedMeters += Math.abs(mDiff) <= 2 ? mDiff : Math.ceil(mDiff * 0.18);
+        displayedMeters += Math.abs(mDiff) <= 2 ? mDiff : Math.ceil(mDiff * 0.16);
         depthEl.textContent = `${displayedMeters}m`;
       }
 
-      const darkness = Math.min(1, depthMeters / 3500);
-      const topR = Math.round(10 * (1 - darkness) + 4 * darkness);
-      const topG = Math.round(24 * (1 - darkness) + 8 * darkness);
-      const topB = Math.round(62 * (1 - darkness) + 22 * darkness);
-      const midR = Math.round(16 * (1 - darkness) + 7 * darkness);
-      const midG = Math.round(16 * (1 - darkness) + 6 * darkness);
-      const midB = Math.round(44 * (1 - darkness) + 18 * darkness);
-      const botR = Math.round(22 * (1 - darkness) + 9 * darkness);
-      const botG = Math.round(10 * (1 - darkness) + 4 * darkness);
-      const botB = Math.round(28 * (1 - darkness) + 14 * darkness);
+      // Rich deep-sea gradient shifting from twilight cobalt to abyssal plum-indigo
+      const d = Math.min(1, depthMeters / 3500);
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+      bgGrad.addColorStop(0, `rgb(${Math.round(13 * (1 - d) + 5 * d)}, ${Math.round(31 * (1 - d) + 10 * d)}, ${Math.round(72 * (1 - d) + 26 * d)})`);
+      bgGrad.addColorStop(0.55, `rgb(${Math.round(18 * (1 - d) + 9 * d)}, ${Math.round(20 * (1 - d) + 8 * d)}, ${Math.round(52 * (1 - d) + 24 * d)})`);
+      bgGrad.addColorStop(1, `rgb(${Math.round(25 * (1 - d) + 12 * d)}, ${Math.round(12 * (1 - d) + 6 * d)}, ${Math.round(34 * (1 - d) + 18 * d)})`);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
 
-      const grad = ctx.createLinearGradient(0, 0, 0, pxH);
-      grad.addColorStop(0, `rgb(${topR},${topG},${topB})`);
-      grad.addColorStop(0.55, `rgb(${midR},${midG},${midB})`);
-      grad.addColorStop(1, `rgb(${botR},${botG},${botB})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, pxW, pxH);
+      drawTrenchEnvironment();
 
-      for (const f of fishes) {
-        f.x += f.speed * f.dir;
-        if (f.x > pxW + 8) f.x = -8;
-        if (f.x < -8) f.x = pxW + 8;
-        const fy = Math.floor(f.y);
-        const fx = Math.floor(f.x);
-        ctx.fillStyle = f.color;
-        ctx.fillRect(fx, fy, 4, 2);
-        ctx.fillRect(fx + (f.dir === 1 ? -1 : 4), fy - (tick % 10 < 5 ? 0 : 1), 1, 3);
-        ctx.fillStyle = "#050a14";
-        ctx.fillRect(f.dir === 1 ? fx + 3 : fx, fy, 1, 1);
-      }
-
-      const speedBoost = 1 + Math.min(3.5, dropVelocityPx * 0.65);
-      ctx.fillStyle = "rgba(147, 197, 253, 0.36)";
-      for (const b of bubbles) {
-        b.y -= b.speed * speedBoost;
-        if (b.y < -4) {
-          b.y = pxH + 4;
-          b.x = Math.random() * pxW;
+      // Marine snow / bubbles
+      const boost = 1 + Math.min(4, dropSpeed * 0.25);
+      for (const p of particles) {
+        p.y -= p.speed * boost;
+        if (p.y < -10) {
+          p.y = viewH + 10;
+          p.x = Math.random() * viewW;
         }
-        ctx.fillRect(Math.floor(b.x), Math.floor(b.y), b.size, b.size);
+        ctx.fillStyle = `rgba(176, 206, 255, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x % viewW, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      drawTrenchWallsAndFloor();
-
-      const dropOffset = Math.min(28, dropVelocityPx * 2.2);
-      const subX = Math.floor(pxW * 0.5);
-      const subY = Math.floor(Math.max(48, Math.min(pxH * 0.44, 68 + dropOffset + Math.sin(tick * 0.03) * 5)));
-      drawSub(subX, subY);
+      const dropOffset = Math.min(48, dropSpeed * 1.9);
+      const subX = viewW * 0.5;
+      const subY = Math.max(110, Math.min(viewH * 0.44, viewH * 0.34 + dropOffset + Math.sin(tick * 0.03) * 8));
+      drawSubmarine(subX, subY);
 
       requestAnimationFrame(renderDive);
     }
@@ -944,7 +984,7 @@
     }
 
     // ==========================================================
-    // 3. ROUND GAMEPLAY + SMOOTH CONTROLS
+    // 3. ROUND GAMEPLAY + SMOOTH POP-UPS
     // ==========================================================
     let pool = [...BACKUP_PROMPTS];
     let mode = "dive";
@@ -992,9 +1032,9 @@
         notes.forEach(([f, d]) => {
           const osc = ac.createOscillator();
           const g = ac.createGain();
-          osc.type = "triangle";
+          osc.type = "sine";
           osc.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(0.075, t);
+          g.gain.setValueAtTime(0.08, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + d);
           osc.connect(g);
           g.connect(ac.destination);
@@ -1066,7 +1106,7 @@
       if (!timerOn) {
         timerValEl.textContent = "∞";
         revolvingTimerEl.style.background =
-          "conic-gradient(#6495ed 360deg, rgba(30, 58, 95, 0.32) 0deg)";
+          "conic-gradient(#7aa7f5 360deg, rgba(125, 169, 245, 0.14) 0deg)";
         revolvingTimerEl.classList.remove("warning");
         return;
       }
@@ -1074,11 +1114,11 @@
       const ratio = Math.max(0, timeLeft / ROUND_SECONDS);
       const deg = Math.round(ratio * 360);
       const isWarn = timeLeft <= 5 && !locked;
-      const ringColor = isWarn ? "#c46d82" : "#6495ed";
+      const ringColor = isWarn ? "#c97389" : "#7aa7f5";
 
       timerValEl.textContent = `${timeLeft}s`;
       revolvingTimerEl.style.background =
-        `conic-gradient(${ringColor} ${deg}deg, rgba(30, 58, 95, 0.32) ${deg}deg)`;
+        `conic-gradient(${ringColor} ${deg}deg, rgba(125, 169, 245, 0.14) ${deg}deg)`;
       revolvingTimerEl.classList.toggle("warning", isWarn);
     }
 
@@ -1093,7 +1133,7 @@
         timeLeft -= 1;
         updateClock();
         if (timeLeft <= 5 && timeLeft > 0) {
-          beep([[784, 0.05]]);
+          beep([[740, 0.06]]);
         }
         if (timeLeft <= 0) {
           lockRound(null, true);
@@ -1144,17 +1184,17 @@
       }
 
       const tCls = tierClass(pts);
-      popupTag.className = `popup-tag ${tCls}`;
+      popupTag.className = `popup-tag px-font ${tCls}`;
 
       if (hit && pts > 0) {
         triggerDiveDrop(meters);
-        beep(pts >= 85 ? [[440, 0.08], [554, 0.08], [659, 0.08], [880, 0.2]] : [[392, 0.08], [587, 0.14]]);
+        beep(pts >= 85 ? [[440, 0.09], [554, 0.09], [659, 0.09], [880, 0.22]] : [[392, 0.09], [587, 0.15]]);
         popupTag.textContent = `LOCKED IN // ${hit.tier.toUpperCase()}`;
-        popupAnswer.textContent = hit.label.toUpperCase();
+        popupAnswer.textContent = hit.label;
         popupGain.textContent = `${pts} PTS • +${meters}m DROP`;
       } else {
         subNudge = 16;
-        beep([[220, 0.11], [165, 0.18]]);
+        beep([[220, 0.12], [165, 0.18]]);
         popupTag.textContent = timeout ? "TIME EXPIRED" : "NO MATCH";
         popupAnswer.textContent = "—";
         popupGain.textContent = "+0m DROP";
@@ -1164,7 +1204,7 @@
       popupBackdrop.classList.add("open");
       setTimeout(() => nextBtn.focus(), 40);
       history.push({
-        guess: hit ? hit.label.toUpperCase() : "MISS",
+        guess: hit ? hit.label : "MISS",
         tier: hit ? hit.tier.toUpperCase() : "0 PTS",
         meters,
         isHit: Boolean(hit && pts > 0)
@@ -1188,7 +1228,7 @@
         dockEl.classList.remove("nudge");
         void dockEl.offsetWidth;
         dockEl.classList.add("nudge");
-        beep([[240, 0.07]]);
+        beep([[240, 0.08]]);
         retryEl.textContent = `Try again (${tried.join(", ")})`;
         inputEl.value = "";
         inputEl.focus();
@@ -1197,7 +1237,7 @@
 
     function openAnimatedSummary() {
       clearInterval(timerId);
-      beep([[392, 0.08], [494, 0.08], [587, 0.08], [784, 0.2]]);
+      beep([[392, 0.08], [494, 0.08], [587, 0.08], [784, 0.22]]);
       document.getElementById("summary-depth").textContent = `TRENCH DEPTH: ${depthMeters}m`;
       const rows = document.getElementById("summary-rows");
       rows.innerHTML = "";
@@ -1206,8 +1246,8 @@
         li.className = `dive-log-item${h.isHit ? "" : " miss-row"}`;
         li.style.setProperty("--delay", `${i * 75}ms`);
         li.innerHTML = `
-          <span>R${i + 1}: ${h.guess} <small style="color:#8ab4f8;">[${h.tier}]</small></span>
-          <span class="dive-log-badge">+${h.meters}m</span>
+          <span>R${i + 1}: ${h.guess} <small style="color:#96bdfc; font-weight:500;">[${h.tier}]</small></span>
+          <span class="dive-log-badge px-font">+${h.meters}m</span>
         `;
         rows.appendChild(li);
       });
@@ -1243,9 +1283,9 @@
       round = 1;
       depthMeters = 0;
       displayedMeters = 0;
-      visualDepthPx = 0;
-      targetDepthPx = 0;
-      dropVelocityPx = 0;
+      visualDepth = 0;
+      targetDepth = 0;
+      dropSpeed = 0;
       history = [];
       usedIdx.clear();
       depthEl.textContent = "0m";
@@ -1280,4 +1320,3 @@
   </script>
 </body>
 </html>
-
