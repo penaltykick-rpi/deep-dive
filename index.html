@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEEP DIVE // Krillion </title>
+  <title>DEEP DIVE // Pixel Ocean</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -33,7 +33,6 @@
       color: #f8fafc;
     }
 
-    /* Fullscreen Live Dive Canvas */
     #dive-canvas {
       position: fixed;
       inset: 0;
@@ -42,7 +41,6 @@
       z-index: 0;
     }
 
-    /* Minimal Top Bar */
     .top-bar {
       position: fixed;
       top: 12px;
@@ -79,15 +77,6 @@
       color: var(--gold);
     }
 
-    .hud-pill.danger {
-      border-color: var(--coral);
-      color: #fecaca;
-    }
-
-    .hud-pill.danger strong {
-      color: var(--coral);
-    }
-
     .ctrl-strip {
       display: flex;
       gap: 6px;
@@ -120,7 +109,6 @@
       color: #020617;
     }
 
-    /* Compact Active Round Dock (Bottom Center so you see the dive!) */
     .round-dock {
       position: fixed;
       bottom: 16px;
@@ -128,8 +116,8 @@
       transform: translateX(-50%);
       z-index: 3;
       width: calc(100% - 28px);
-      max-width: 680px;
-      background: rgba(4, 18, 34, 0.9);
+      max-width: 720px;
+      background: rgba(4, 18, 34, 0.92);
       border: 4px solid #38bdf8;
       box-shadow:
         0 0 0 3px #010811,
@@ -158,7 +146,33 @@
 
     .guess-row {
       display: flex;
+      align-items: center;
       gap: 10px;
+    }
+
+    .inline-timer {
+      flex-shrink: 0;
+      min-width: 66px;
+      text-align: center;
+      padding: 11px 10px;
+      border: 3px solid var(--cyan);
+      background: #020c18;
+      color: #e0f2fe;
+      font-size: 0.68rem;
+      box-shadow: 3px 3px 0 #010811;
+    }
+
+    .inline-timer.warning {
+      border-color: var(--coral);
+      background: rgba(127, 29, 29, 0.55);
+      color: #fecaca;
+      animation: pulseWarn 0.45s steps(2) infinite;
+    }
+
+    @keyframes pulseWarn {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
 
     input[type="text"] {
@@ -177,6 +191,7 @@
     }
 
     .go-btn {
+      flex-shrink: 0;
       padding: 11px 16px;
       border: 3px solid #fef08a;
       background: var(--gold);
@@ -240,7 +255,6 @@
       background: #0369a1;
     }
 
-    /* End-of-Dive Summary Modal */
     .summary-modal {
       position: fixed;
       inset: 0;
@@ -291,6 +305,22 @@
     .hidden {
       display: none !important;
     }
+
+    @media (max-width: 540px) {
+      .guess-row {
+        flex-wrap: wrap;
+      }
+      .inline-timer {
+        order: 2;
+      }
+      .go-btn {
+        order: 3;
+      }
+      input[type="text"] {
+        order: 1;
+        flex-basis: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -301,7 +331,6 @@
       <div class="hud-pill">DEPTH <strong id="depth-val">0m</strong></div>
       <div class="hud-pill">ROUND <strong id="round-val">1/7</strong></div>
       <div class="hud-pill">BEST <strong id="best-val">0m</strong></div>
-      <div id="clock-pill" class="hud-pill">TIME <strong id="timer-val">25s</strong></div>
     </div>
 
     <div class="ctrl-strip">
@@ -316,7 +345,8 @@
     <h1 id="prompt-text" class="prompt-line">Loading dive...</h1>
 
     <form id="guess-form" class="guess-row">
-      <input id="guess-input" type="text" placeholder="Type answer..." autocomplete="off" required />
+      <input id="guess-input" type="text" placeholder="Type answer (typos ok)..." autocomplete="off" required />
+      <div id="inline-timer" class="inline-timer">25s</div>
       <button id="guess-btn" class="go-btn" type="submit">TRY</button>
     </form>
 
@@ -339,7 +369,7 @@
 
   <script>
     // ==========================================================
-    // 1. REAL PIXEL DIVE WORLD (Submarine actually descends!)
+    // 1. REAL PIXEL DIVE WORLD
     // ==========================================================
     const canvas = document.getElementById("dive-canvas");
     const ctx = canvas.getContext("2d");
@@ -358,7 +388,6 @@
     window.addEventListener("resize", resizeWorld);
     resizeWorld();
 
-    // Visual scroll coordinate in pixel-units; smoothly animates down as depthMeters rises
     let visualDepthPx = 0;
     let targetDepthPx = 0;
     let depthMeters = 0;
@@ -399,11 +428,9 @@
       const x = Math.floor(cx - 8 + jitter);
       const y = Math.floor(cy - 4 + bob);
 
-      // Propeller
       ctx.fillStyle = tick % 6 < 3 ? "#f1f5f9" : "#475569";
       ctx.fillRect(x - 2, y + 3, 2, 3);
 
-      // Body
       for (let r = 0; r < SUB.length; r++) {
         for (let c = 0; c < SUB[r].length; c++) {
           const k = SUB[r][c];
@@ -414,7 +441,6 @@
         }
       }
 
-      // Headlight cone
       ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
       for (let i = 1; i <= 14; i++) {
         ctx.fillRect(x + 16 + i, y + 4 - Math.floor(i / 5), 1, 2 + Math.floor(i / 4) * 2);
@@ -425,7 +451,6 @@
 
     function renderDive() {
       tick++;
-      // Smoothly dive toward targetDepthPx
       targetDepthPx = depthMeters * 0.14;
       const delta = targetDepthPx - visualDepthPx;
       if (Math.abs(delta) > 0.05) {
@@ -434,7 +459,6 @@
         visualDepthPx = targetDepthPx;
       }
 
-      // Ocean color darkens smoothly as you dive deeper
       const darkness = Math.min(1, depthMeters / 3500);
       const topR = Math.round(3 * (1 - darkness) + 2 * darkness);
       const topG = Math.round(105 * (1 - darkness) + 12 * darkness);
@@ -449,7 +473,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, pxW, pxH);
 
-      // Surface waves when near top
       const surfaceScreenY = Math.floor(24 - visualDepthPx);
       if (surfaceScreenY > -10 && surfaceScreenY < pxH) {
         ctx.fillStyle = "#38bdf8";
@@ -461,7 +484,6 @@
         ctx.fillRect(0, surfaceScreenY - 2, pxW, 2);
       }
 
-      // Depth meter tick lines scrolling past in the water column
       const lineSpacing = 45;
       const scrollOffset = ((visualDepthPx % lineSpacing) + lineSpacing) % lineSpacing;
       ctx.fillStyle = "rgba(125, 211, 252, 0.12)";
@@ -470,7 +492,6 @@
         ctx.fillRect(pxW - 14, Math.floor(y), 6, 1);
       }
 
-      // Swimming pixel fish
       for (const f of fishes) {
         f.x += f.speed * f.dir;
         if (f.x > pxW + 8) f.x = -8;
@@ -484,7 +505,6 @@
         ctx.fillRect(f.dir === 1 ? fx + 3 : fx, fy, 1, 1);
       }
 
-      // Rising bubbles (faster when descending!)
       const divingFast = Math.abs(delta) > 0.5;
       ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
       for (const b of bubbles) {
@@ -496,7 +516,6 @@
         ctx.fillRect(Math.floor(b.x), Math.floor(b.y), b.size, b.size);
       }
 
-      // Position submarine in upper-middle water above the round dock
       const subX = Math.floor(pxW * 0.5);
       const subY = Math.floor(Math.max(48, Math.min(pxH * 0.42, 70 + Math.sin(tick * 0.03) * 6)));
       drawSub(subX, subY);
@@ -506,7 +525,7 @@
     renderDive();
 
     // ==========================================================
-    // 2. CSV PARSER + BONUS ANSWERS
+    // 2. CSV PARSER + BONUS ANSWERS + TYPO TOLERANCE
     // ==========================================================
     const CSV_URL =
       "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_answers.csv";
@@ -598,6 +617,43 @@
         .trim();
     }
 
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function maxAllowedTypos(targetLen) {
+      if (targetLen <= 3) return 0;
+      if (targetLen <= 6) return 1;
+      if (targetLen <= 10) return 2;
+      return 3;
+    }
+
+    function wordsForgivingMatch(guessWord, targetWord) {
+      if (guessWord === targetWord) return true;
+      const maxErr = maxAllowedTypos(targetWord.length);
+      if (maxErr === 0) return false;
+      if (Math.abs(guessWord.length - targetWord.length) > maxErr) return false;
+      return levenshtein(guessWord, targetWord) <= maxErr;
+    }
+
     function buildPrompts(records) {
       const map = new Map();
       for (const rec of records) {
@@ -637,10 +693,10 @@
     }
 
     // ==========================================================
-    // 3. ROUND GAMEPLAY (RETRY UNTIL FIRST ACCEPTED HIT)
+    // 3. ROUND GAMEPLAY
     // ==========================================================
     let pool = [...BACKUP_PROMPTS];
-    let mode = "dive"; // "dive" (7 rounds) or "endless"
+    let mode = "dive";
     let timerOn = true;
     let sfxOn = true;
     let round = 1;
@@ -657,8 +713,7 @@
     const depthEl = document.getElementById("depth-val");
     const roundEl = document.getElementById("round-val");
     const bestEl = document.getElementById("best-val");
-    const timerEl = document.getElementById("timer-val");
-    const clockPill = document.getElementById("clock-pill");
+    const inlineTimerEl = document.getElementById("inline-timer");
     const dockEl = document.getElementById("round-dock");
     const promptEl = document.getElementById("prompt-text");
     const formEl = document.getElementById("guess-form");
@@ -696,19 +751,42 @@
     function matchAnswer(answers, rawGuess) {
       const clean = norm(rawGuess);
       if (!clean) return null;
+
+      // 1. Exact normalized match
       if (answers[clean]) return answers[clean];
 
-      const words = clean.split(" ").filter(Boolean);
-      if (words.length > 0) {
-        let best = null;
-        for (const [key, val] of Object.entries(answers)) {
-          const kWords = key.split(" ");
-          if (words.every((w) => kWords.includes(w)) && (!best || val.points > best.points)) {
-            best = val;
+      // 2. Full-string typo match
+      let bestFuzzy = null;
+      let bestDist = Infinity;
+
+      for (const [key, val] of Object.entries(answers)) {
+        const maxErr = maxAllowedTypos(key.length);
+        if (maxErr > 0 && Math.abs(clean.length - key.length) <= maxErr) {
+          const dist = levenshtein(clean, key);
+          if (dist <= maxErr && (dist < bestDist || (dist === bestDist && val.points > bestFuzzy.points))) {
+            bestDist = dist;
+            bestFuzzy = val;
           }
         }
-        if (best) return best;
       }
+      if (bestFuzzy) return bestFuzzy;
+
+      // 3. Multi-word / partial name match with typo tolerance per word
+      const gWords = clean.split(" ").filter(Boolean);
+      if (gWords.length > 0) {
+        let bestWordMatch = null;
+        for (const [key, val] of Object.entries(answers)) {
+          const kWords = key.split(" ");
+          const allWordsOk = gWords.every((gw) =>
+            kWords.some((kw) => wordsForgivingMatch(gw, kw))
+          );
+          if (allWordsOk && (!bestWordMatch || val.points > bestWordMatch.points)) {
+            bestWordMatch = val;
+          }
+        }
+        if (bestWordMatch) return bestWordMatch;
+      }
+
       return null;
     }
 
@@ -730,6 +808,35 @@
       return pool[i];
     }
 
+    function updateClock() {
+      if (!timerOn) {
+        inlineTimerEl.textContent = "OFF";
+        inlineTimerEl.classList.remove("warning");
+        return;
+      }
+      inlineTimerEl.textContent = timeLeft <= 5 ? `!${timeLeft}s!` : `${timeLeft}s`;
+      inlineTimerEl.classList.toggle("warning", timeLeft <= 5 && !locked);
+    }
+
+    function startTimerLoop() {
+      clearInterval(timerId);
+      if (!timerOn || locked) {
+        updateClock();
+        return;
+      }
+      updateClock();
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateClock();
+        if (timeLeft <= 5 && timeLeft > 0) {
+          beep([[980, 0.05]]);
+        }
+        if (timeLeft <= 0) {
+          lockRound(null, true);
+        }
+      }, 1000);
+    }
+
     function startRound() {
       clearInterval(timerId);
       activePrompt = nextPrompt();
@@ -748,31 +855,14 @@
       inputEl.focus();
 
       timeLeft = 25;
-      updateClock();
-
-      if (timerOn) {
-        timerId = setInterval(() => {
-          timeLeft -= 1;
-          updateClock();
-          if (timeLeft <= 5 && timeLeft > 0) beep([[880, 0.05]]);
-          if (timeLeft <= 0) lockRound(null, true);
-        }, 1000);
-      } else {
-        timerEl.textContent = "OFF";
-        clockPill.classList.remove("danger");
-      }
-    }
-
-    function updateClock() {
-      if (!timerOn) return;
-      timerEl.textContent = `${timeLeft}s`;
-      clockPill.classList.toggle("danger", timeLeft <= 7);
+      startTimerLoop();
     }
 
     function lockRound(hit, timeout) {
       if (locked) return;
       locked = true;
       clearInterval(timerId);
+      inlineTimerEl.classList.remove("warning");
 
       inputEl.disabled = true;
       guessBtn.disabled = true;
@@ -795,7 +885,7 @@
       } else {
         subShake = 18;
         beep([[200, 0.12], [140, 0.2]]);
-        lockedText.innerHTML = `<span class="tier-0">${timeout ? "TIME UP" : "NO HIT"} (+0m)</span>`;
+        lockedText.innerHTML = `<span class="tier-0">${timeout ? "5s RAN OUT!" : "NO HIT"} (+0m)</span>`;
       }
 
       lockedBox.classList.remove("hidden");
@@ -865,18 +955,7 @@
     document.getElementById("timer-toggle").addEventListener("click", (e) => {
       timerOn = !timerOn;
       e.target.textContent = timerOn ? "TIMER:ON" : "TIMER:OFF";
-      if (!timerOn) {
-        clearInterval(timerId);
-        timerEl.textContent = "OFF";
-        clockPill.classList.remove("danger");
-      } else if (!locked) {
-        timerId = setInterval(() => {
-          timeLeft -= 1;
-          updateClock();
-          if (timeLeft <= 5 && timeLeft > 0) beep([[880, 0.05]]);
-          if (timeLeft <= 0) lockRound(null, true);
-        }, 1000);
-      }
+      startTimerLoop();
     });
 
     document.getElementById("sfx-toggle").addEventListener("click", (e) => {
@@ -896,4 +975,3 @@
     })();
   </script>
 </body>
-</html>
