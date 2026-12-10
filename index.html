@@ -3,20 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deep Dive — Infinite Krillion</title>
+  <title>DEEP DIVE // 8-Bit Krillion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --mid: #0369a1;
-      --deep: #082f49;
-      --abyss: #041524;
+      --bg-top: #0c4a6e;
+      --bg-bottom: #020617;
+      --panel-bg: #082032;
+      --panel-border: #38bdf8;
+      --panel-shadow: #010a12;
       --accent: #38bdf8;
-      --glow: #7dd3fc;
-      --gold: #fbbf24;
+      --accent-hover: #7dd3fc;
+      --gold: #facc15;
+      --mint: #4ade80;
+      --coral: #f87171;
+      --purple: #c084fc;
     }
 
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Press Start 2P", monospace;
+      image-rendering: pixelated;
     }
 
     body {
@@ -26,216 +35,347 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      color: #f1f5f9;
-      background: linear-gradient(180deg, var(--mid) 0%, var(--deep) 55%, var(--abyss) 100%);
+      padding: 16px;
+      color: #f8fafc;
+      background: #020617;
+      overflow-x: hidden;
+    }
+
+    /* Fullscreen Animated Pixel Ocean Canvas */
+    #ocean-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.16) 3px,
+        rgba(0, 0, 0, 0.16) 4px
+      );
     }
 
     .app-shell {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      max-width: 620px;
+      max-width: 680px;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.55rem;
+      font-size: 1.25rem;
       color: #e0f2fe;
+      text-shadow: 3px 3px 0px #020617;
+      letter-spacing: 1px;
+    }
+
+    /* Pixel Box Styling (Hard 4px borders + offset shadow) */
+    .pixel-box {
+      background: rgba(8, 32, 50, 0.92);
+      border: 4px solid var(--panel-border);
+      box-shadow:
+        0 0 0 4px var(--panel-shadow),
+        8px 8px 0 4px rgba(0, 0, 0, 0.55);
+      padding: 20px;
     }
 
     .mode-pills {
       display: flex;
-      gap: 6px;
-      background: rgba(4, 21, 36, 0.65);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid rgba(125, 211, 252, 0.25);
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .mode-btn {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: #bae6fd;
-      font-weight: 600;
-      font-size: 0.85rem;
+    .pixel-btn {
+      padding: 10px 12px;
+      border: 3px solid #7dd3fc;
+      background: #0c4a6e;
+      color: #e0f2fe;
+      font-size: 0.65rem;
       cursor: pointer;
+      box-shadow: 3px 3px 0px #020617;
+      transition: transform 0.05s steps(2);
     }
 
-    .mode-btn.active {
-      background: var(--accent);
-      color: var(--abyss);
+    .pixel-btn:hover:not(:disabled) {
+      background: #0284c7;
+      color: #fff;
     }
 
-    .panel {
-      background: rgba(8, 47, 73, 0.88);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    .pixel-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px #020617;
     }
 
+    .pixel-btn.active {
+      background: var(--gold);
+      border-color: #fef08a;
+      color: #020617;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Submarine Sprite Viewer Strip */
+    .sub-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(2, 6, 23, 0.65);
+      border: 3px solid #1e3a8a;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    #sub-canvas {
+      width: 96px;
+      height: 48px;
+    }
+
+    .zone-readout {
+      text-align: right;
+    }
+
+    .zone-title {
+      font-size: 0.72rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .zone-sub {
+      font-size: 0.58rem;
+      color: #94a3b8;
+    }
+
+    /* HUD */
     .hud {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .stat-box {
-      background: rgba(4, 21, 36, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 10px;
-      padding: 10px;
+      background: #04121e;
+      border: 3px solid #1d4ed8;
+      padding: 10px 6px;
       text-align: center;
     }
 
     .stat-label {
       display: block;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
+      font-size: 0.52rem;
       color: #7dd3fc;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .stat-val {
-      font-size: 1.15rem;
-      font-weight: 800;
+      font-size: 0.8rem;
       color: #fff;
     }
 
+    /* Segmented Pixel Timer Bar */
     .timer-bar-wrap {
       width: 100%;
-      height: 8px;
-      background: rgba(4, 21, 36, 0.8);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 20px;
+      height: 16px;
+      background: #04121e;
+      border: 3px solid #38bdf8;
+      padding: 2px;
+      margin-bottom: 18px;
     }
 
     .timer-bar {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #38bdf8, #4ade80);
-      transition: width 0.2s linear;
+      background: repeating-linear-gradient(
+        90deg,
+        #4ade80 0px,
+        #4ade80 12px,
+        #16a34a 12px,
+        #16a34a 16px
+      );
+      transition: width 0.25s steps(25);
+    }
+
+    .timer-bar.low {
+      background: repeating-linear-gradient(
+        90deg,
+        #f87171 0px,
+        #f87171 12px,
+        #dc2626 12px,
+        #dc2626 16px
+      );
     }
 
     .category-tag {
       display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 10px;
+      font-size: 0.58rem;
+      color: var(--gold);
+      background: #04121e;
+      border: 2px solid var(--gold);
+      padding: 5px 8px;
+      margin-bottom: 12px;
     }
 
     #prompt-text {
-      margin: 0 0 8px;
-      font-size: 1.45rem;
-      line-height: 1.3;
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #ffffff;
+      text-shadow: 2px 2px 0px #020617;
     }
 
     .sub-hint {
-      margin: 0 0 18px;
-      font-size: 0.9rem;
+      margin: 0 0 16px;
+      font-size: 0.6rem;
+      line-height: 1.6;
       color: #bae6fd;
     }
 
     form {
       display: flex;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     input[type="text"] {
       flex: 1;
-      padding: 13px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      background: #041524;
+      min-width: 200px;
+      padding: 12px;
+      border: 3px solid #38bdf8;
+      background: #020617;
       color: #fff;
-      font-size: 1.05rem;
+      font-size: 0.78rem;
       outline: none;
     }
 
     input[type="text"]:focus {
-      border-color: var(--glow);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+      border-color: var(--gold);
     }
 
-    .action-btn {
-      padding: 13px 20px;
-      border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--abyss);
-      font-weight: 800;
-      font-size: 1rem;
+    .dive-submit-btn {
+      padding: 12px 18px;
+      border: 3px solid #fef08a;
+      background: var(--gold);
+      color: #020617;
+      font-size: 0.78rem;
       cursor: pointer;
+      box-shadow: 4px 4px 0px #020617;
     }
 
-    .action-btn:hover:not(:disabled) {
-      background: var(--glow);
+    .dive-submit-btn:hover:not(:disabled) {
+      background: #fde047;
     }
 
-    .action-btn:disabled {
+    .dive-submit-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #020617;
+    }
+
+    .dive-submit-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
+    /* Result Reveal Box */
     .result-card {
       margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      background: rgba(4, 21, 36, 0.75);
-      border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 14px;
+      background: #04121e;
+      border: 3px solid #38bdf8;
+      animation: popIn 0.2s steps(3);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes screenShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-6px, 4px); }
+      50% { transform: translate(6px, -4px); }
+      75% { transform: translate(-4px, -2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .shake {
+      animation: screenShake 0.28s steps(4);
     }
 
     .tier-badge {
       display: inline-block;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 8px;
+      padding: 5px 8px;
+      font-size: 0.62rem;
+      margin-bottom: 10px;
+      border: 2px solid currentColor;
     }
 
-    .tier-krillion { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
-    .tier-abyssal { background: rgba(192, 132, 252, 0.2); color: #d8b4fe; border: 1px solid #c084fc; }
-    .tier-deep { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
-    .tier-reef { background: rgba(74, 222, 128, 0.2); color: #86efac; border: 1px solid #4ade80; }
-    .tier-miss { background: rgba(248, 113, 113, 0.2); color: #fca5a5; border: 1px solid #f87171; }
+    .tier-krillion { color: var(--gold); background: rgba(250, 204, 21, 0.15); }
+    .tier-abyssal { color: var(--purple); background: rgba(192, 132, 252, 0.15); }
+    .tier-deep { color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
+    .tier-reef { color: var(--mint); background: rgba(74, 222, 128, 0.15); }
+    .tier-miss { color: var(--coral); background: rgba(248, 113, 113, 0.15); }
+
+    #result-main {
+      font-size: 0.7rem;
+      line-height: 1.6;
+    }
 
     .rarest-reveal {
-      margin-top: 10px;
+      margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px solid rgba(125, 211, 252, 0.15);
-      font-size: 0.88rem;
+      border-top: 2px dashed #1e3a8a;
+      font-size: 0.58rem;
+      line-height: 1.6;
       color: #94a3b8;
     }
 
     .next-btn {
       width: 100%;
       margin-top: 14px;
+      padding: 14px;
       background: #0284c7;
+      border: 3px solid #7dd3fc;
       color: #fff;
+      font-size: 0.75rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px #020617;
     }
 
+    .next-btn:hover {
+      background: #0369a1;
+    }
+
+    /* Summary Screen */
     .summary-list {
       list-style: none;
       padding: 0;
@@ -245,19 +385,21 @@
     .summary-list li {
       display: flex;
       justify-content: space-between;
-      padding: 10px 12px;
-      background: rgba(4, 21, 36, 0.6);
-      border-radius: 8px;
+      gap: 10px;
+      padding: 10px;
+      background: #04121e;
+      border: 2px solid #1e3a8a;
       margin-bottom: 8px;
-      font-size: 0.92rem;
+      font-size: 0.62rem;
+      line-height: 1.5;
     }
 
     .controls-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 14px;
-      font-size: 0.85rem;
+      margin-top: 16px;
+      font-size: 0.55rem;
       color: #94a3b8;
       flex-wrap: wrap;
       gap: 8px;
@@ -269,7 +411,7 @@
       color: #7dd3fc;
       cursor: pointer;
       text-decoration: underline;
-      font-size: 0.85rem;
+      font-size: 0.55rem;
       padding: 0;
     }
 
@@ -277,40 +419,56 @@
       display: none !important;
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 540px) {
       .hud { grid-template-columns: repeat(2, 1fr); }
+      .brand h1 { font-size: 1rem; }
+      #prompt-text { font-size: 0.8rem; }
     }
   </style>
 </head>
 <body>
+  <!-- Animated Pixel Ocean Background -->
+  <canvas id="ocean-canvas"></canvas>
+  <div class="scanlines"></div>
+
   <div class="app-shell">
     <header>
       <div class="brand">
         <h1>DEEP DIVE</h1>
       </div>
       <div class="mode-pills">
-        <button id="mode-dive" class="mode-btn active" type="button">7-Round Dive</button>
-        <button id="mode-endless" class="mode-btn" type="button">Infinite Mode</button>
-        <button id="sound-toggle" class="mode-btn" type="button">Sound: ON</button>
+        <button id="mode-dive" class="pixel-btn active" type="button">7-DIVE</button>
+        <button id="mode-endless" class="pixel-btn" type="button">ENDLESS</button>
+        <button id="sound-toggle" class="pixel-btn" type="button">SFX:ON</button>
       </div>
     </header>
 
-    <main id="game-panel" class="panel">
+    <!-- MAIN GAME BOX -->
+    <main id="game-panel" class="pixel-box">
+      <!-- Animated Pixel Submarine HUD -->
+      <div class="sub-stage">
+        <canvas id="sub-canvas" width="48" height="24"></canvas>
+        <div class="zone-readout">
+          <div id="zone-name" class="zone-title">SUNLIGHT ZONE</div>
+          <div id="zone-desc" class="zone-sub">0m - 999m // REEF WATERS</div>
+        </div>
+      </div>
+
       <div class="hud">
         <div class="stat-box">
-          <span class="stat-label">Depth</span>
-          <span id="depth-val" class="stat-val">0 m</span>
+          <span class="stat-label">DEPTH</span>
+          <span id="depth-val" class="stat-val">0m</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Round</span>
-          <span id="round-val" class="stat-val">1 / 7</span>
+          <span class="stat-label">ROUND</span>
+          <span id="round-val" class="stat-val">1/7</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Best Depth</span>
-          <span id="best-val" class="stat-val">0 m</span>
+          <span class="stat-label">RECORD</span>
+          <span id="best-val" class="stat-val">0m</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">Timer</span>
+          <span class="stat-label">OXYGEN</span>
           <span id="timer-val" class="stat-val">25s</span>
         </div>
       </div>
@@ -319,13 +477,13 @@
         <div id="timer-bar" class="timer-bar"></div>
       </div>
 
-      <span id="category-tag" class="category-tag">LOADING</span>
-      <h2 id="prompt-text">Loading questions...</h2>
-      <p class="sub-hint">Type a valid answer that fewer people think of to sink deeper (10 m per point).</p>
+      <span id="category-tag" class="category-tag">SONAR BOOTING...</span>
+      <h2 id="prompt-text">Scanning ocean depths...</h2>
+      <p class="sub-hint">Guess a rare valid answer to dive deeper (10m per rarity pt).</p>
 
       <form id="answer-form">
-        <input id="guess-input" type="text" placeholder="Enter your answer..." autocomplete="off" required />
-        <button id="submit-btn" class="action-btn" type="submit">Dive</button>
+        <input id="guess-input" type="text" placeholder="TYPE ANSWER..." autocomplete="off" required />
+        <button id="submit-btn" class="dive-submit-btn" type="submit">DIVE!</button>
       </form>
 
       <div id="result-card" class="result-card hidden">
@@ -334,41 +492,211 @@
         <div id="rarest-reveal" class="rarest-reveal"></div>
       </div>
 
-      <button id="next-btn" class="action-btn next-btn hidden" type="button">Descend to Next Round →</button>
+      <button id="next-btn" class="next-btn hidden" type="button">DESCEND NEXT ROUND &gt;&gt;</button>
 
       <div class="controls-footer">
-        <span id="pool-count">Connecting to question repo...</span>
-        <button id="toggle-timer-btn" class="link-btn" type="button">Pause Timer (Relaxed)</button>
+        <span id="pool-count">CONNECTING TO REPO...</span>
+        <button id="toggle-timer-btn" class="link-btn" type="button">PAUSE OXYGEN TIMER</button>
       </div>
     </main>
 
-    <section id="summary-panel" class="panel hidden">
-      <span class="category-tag">DIVE COMPLETE</span>
-      <h2 id="final-rank-title">Abyssal Explorer</h2>
-      <p class="sub-hint">Total Depth Reached: <strong id="final-depth">0 m</strong></p>
+    <!-- 7-ROUND SUMMARY BOX -->
+    <section id="summary-panel" class="pixel-box hidden">
+      <span class="category-tag">MISSION COMPLETE</span>
+      <h2 id="final-rank-title" style="font-size: 1rem; color: var(--gold); margin: 8px 0;">ABYSSAL EXPLORER</h2>
+      <p class="sub-hint">FINAL DEPTH: <strong id="final-depth" style="color: #fff;">0m</strong></p>
       <ul id="summary-list" class="summary-list"></ul>
-      <button id="play-again-btn" class="action-btn" style="width: 100%;" type="button">Start New Dive</button>
+      <button id="play-again-btn" class="dive-submit-btn" style="width: 100%;" type="button">PLAY AGAIN</button>
     </section>
   </div>
 
   <script>
+    // ==========================================================
+    // 1. PIXEL OCEAN BACKGROUND & SUBMARINE SPRITE ENGINE
+    // ==========================================================
+    const oceanCanvas = document.getElementById("ocean-canvas");
+    const oCtx = oceanCanvas.getContext("2d");
+    const subCanvas = document.getElementById("sub-canvas");
+    const sCtx = subCanvas.getContext("2d");
+
+    let bubbles = [];
+    let fishes = [];
+    let subBoostFrames = 0;
+    let tick = 0;
+
+    function resizeOcean() {
+      // Render at low pixel resolution and scale up via CSS for authentic chunky pixels
+      const scale = 4;
+      oceanCanvas.width = Math.ceil(window.innerWidth / scale);
+      oceanCanvas.height = Math.ceil(window.innerHeight / scale);
+      oCtx.imageSmoothingEnabled = false;
+    }
+
+    window.addEventListener("resize", resizeOcean);
+    resizeOcean();
+
+    // Populate initial bubbles & pixel fish
+    for (let i = 0; i < 36; i++) {
+      bubbles.push({
+        x: Math.random() * 400,
+        y: Math.random() * 300,
+        size: Math.random() > 0.7 ? 2 : 1,
+        speed: 0.25 + Math.random() * 0.45
+      });
+    }
+
+    const FISH_COLORS = ["#f97316", "#facc15", "#38bdf8", "#a855f7", "#4ade80"];
+    for (let i = 0; i < 8; i++) {
+      fishes.push({
+        x: Math.random() * 400,
+        y: 30 + Math.random() * 200,
+        dir: Math.random() > 0.5 ? 1 : -1,
+        speed: 0.2 + Math.random() * 0.35,
+        color: FISH_COLORS[i % FISH_COLORS.length]
+      });
+    }
+
+    // 16x10 Pixel Art Yellow Submarine Matrix
+    // . = transparent, Y = yellow, O = orange shadow, C = cyan glass, W = white highlight, G = grey propeller
+    const SUB_SPRITE = [
+      "......GGGG......",
+      ".....GGGGGG.....",
+      "....YYYYYYYY....",
+      "..YYYYYYYYYYYY..",
+      "GGYYYYCCYYCCYYYY",
+      "GGYYYYCCYYCCYYYY",
+      "..OOOOOOOOOOOO..",
+      "....OOOOOOOO...."
+    ];
+
+    const PALETTE = {
+      Y: "#facc15",
+      O: "#ca8a04",
+      C: "#7dd3fc",
+      G: "#94a3b8"
+    };
+
+    function drawSubmarine() {
+      sCtx.clearRect(0, 0, 48, 24);
+      const bobY = Math.round(Math.sin(tick * 0.08) * 1.5);
+      const shakeX = subBoostFrames > 0 ? (tick % 2 === 0 ? 1 : -1) : 0;
+      const offsetX = 16 + shakeX;
+      const offsetY = 7 + bobY;
+
+      // Animated propeller blades
+      const propColor = tick % 6 < 3 ? "#e2e8f0" : "#475569";
+      sCtx.fillStyle = propColor;
+      sCtx.fillRect(offsetX - 2, offsetY + 3, 2, 4);
+
+      // Draw submarine body
+      for (let r = 0; r < SUB_SPRITE.length; r++) {
+        for (let c = 0; c < SUB_SPRITE[r].length; c++) {
+          const ch = SUB_SPRITE[r][c];
+          if (PALETTE[ch]) {
+            sCtx.fillStyle = PALETTE[ch];
+            sCtx.fillRect(offsetX + c, offsetY + r, 1, 1);
+          }
+        }
+      }
+
+      // Sonar headlight beam
+      sCtx.fillStyle = subBoostFrames > 0 ? "rgba(250, 204, 21, 0.35)" : "rgba(125, 211, 252, 0.22)";
+      sCtx.fillRect(offsetX + 16, offsetY + 4, 8, 2);
+      sCtx.fillRect(offsetX + 20, offsetY + 3, 10, 4);
+
+      if (subBoostFrames > 0) subBoostFrames--;
+    }
+
+    function drawPixelFish(f) {
+      const x = Math.floor(f.x);
+      const y = Math.floor(f.y + Math.sin(tick * 0.06 + f.x * 0.1) * 1.5);
+      oCtx.fillStyle = f.color;
+      // Body
+      oCtx.fillRect(x, y, 4, 2);
+      // Tail
+      const tailOffset = f.dir === 1 ? -1 : 4;
+      const tailWag = tick % 10 < 5 ? 0 : 1;
+      oCtx.fillRect(x + tailOffset, y - tailWag, 1, 3);
+      // Eye
+      oCtx.fillStyle = "#020617";
+      oCtx.fillRect(f.dir === 1 ? x + 3 : x, y, 1, 1);
+    }
+
+    function animateOcean() {
+      tick++;
+      const w = oceanCanvas.width;
+      const h = oceanCanvas.height;
+
+      // Dynamic Ocean Gradient based on current depthMeters
+      const grad = oCtx.createLinearGradient(0, 0, 0, h);
+      if (depthMeters < 1000) {
+        grad.addColorStop(0, "#0369a1");
+        grad.addColorStop(1, "#082f49");
+      } else if (depthMeters < 2500) {
+        grad.addColorStop(0, "#075985");
+        grad.addColorStop(1, "#041524");
+      } else {
+        grad.addColorStop(0, "#082f49");
+        grad.addColorStop(1, "#020617");
+      }
+      oCtx.fillStyle = grad;
+      oCtx.fillRect(0, 0, w, h);
+
+      // Pixel Sunbeams near top (fade out as you dive deeper)
+      if (depthMeters < 2500) {
+        oCtx.fillStyle = "rgba(125, 211, 252, 0.06)";
+        for (let i = 0; i < 5; i++) {
+          const beamX = ((i * 75 + Math.sin(tick * 0.01 + i) * 10) % w);
+          oCtx.fillRect(beamX, 0, 14, h * 0.65);
+        }
+      }
+
+      // Update & Draw Fish
+      for (const f of fishes) {
+        f.x += f.speed * f.dir;
+        if (f.x > w + 10) f.x = -10;
+        if (f.x < -10) f.x = w + 10;
+        drawPixelFish(f);
+      }
+
+      // Update & Draw Rising Pixel Bubbles
+      const speedMult = subBoostFrames > 0 ? 4.5 : 1;
+      oCtx.fillStyle = "rgba(186, 230, 253, 0.45)";
+      for (const b of bubbles) {
+        b.y -= b.speed * speedMult;
+        if (b.y < -5) {
+          b.y = h + 5;
+          b.x = Math.random() * w;
+        }
+        const wobbleX = Math.floor(b.x + Math.sin(tick * 0.05 + b.y * 0.1) * 1);
+        oCtx.fillRect(wobbleX, Math.floor(b.y), b.size, b.size);
+      }
+
+      drawSubmarine();
+      requestAnimationFrame(animateOcean);
+    }
+
+    animateOcean();
+
+    // ==========================================================
+    // 2. KRILLION DATASET LOADER & GAME LOGIC
+    // ==========================================================
     const DATASET_URL =
       "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_dives.json";
 
-    // Backup questions used if GitHub raw data cannot be reached
     const PROMPT_BANK = [
       {
-        category: "Backup • Astronomy",
+        category: "BACKUP // ASTRONOMY",
         prompt: "Name a planet in our solar system",
         answers: { earth: 10, mars: 15, jupiter: 25, saturn: 30, venus: 45, mercury: 60, neptune: 75, uranus: 85 }
       },
       {
-        category: "Backup • Chemistry",
+        category: "BACKUP // CHEMISTRY",
         prompt: "Name a noble gas on the periodic table",
         answers: { helium: 15, neon: 25, argon: 50, krypton: 70, xenon: 85, radon: 95, oganesson: 100 }
       },
       {
-        category: "Backup • Geography",
+        category: "BACKUP // GEOGRAPHY",
         prompt: "Name an ocean on Earth",
         answers: { pacific: 15, atlantic: 20, indian: 45, arctic: 70, southern: 90 }
       }
@@ -409,30 +737,68 @@
     const nextBtn = document.getElementById("next-btn");
     const toggleTimerBtn = document.getElementById("toggle-timer-btn");
     const poolCountEl = document.getElementById("pool-count");
+    const zoneNameEl = document.getElementById("zone-name");
+    const zoneDescEl = document.getElementById("zone-desc");
 
-    bestValEl.textContent = `${bestDepth} m`;
+    bestValEl.textContent = `${bestDepth}m`;
 
-    function playTone(freq, duration, type = "sine") {
+    // 8-Bit Square-Wave Chiptune Sound Effects
+    function playChiptune(notes) {
       if (!soundEnabled) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
+        let now = ctx.currentTime;
+        notes.forEach(([freq, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+          now += dur * 0.9;
+        });
       } catch (e) {}
+    }
+
+    function updateDepthZone() {
+      if (depthMeters >= 3500) {
+        zoneNameEl.textContent = "HADAL TRENCH";
+        zoneDescEl.textContent = "3500m+ // KRILLION ABYSS";
+      } else if (depthMeters >= 2000) {
+        zoneNameEl.textContent = "MIDNIGHT ZONE";
+        zoneDescEl.textContent = "2000m - 3499m // PITCH DARK";
+      } else if (depthMeters >= 1000) {
+        zoneNameEl.textContent = "TWILIGHT ZONE";
+        zoneDescEl.textContent = "1000m - 1999m // DEEP CURRENT";
+      } else {
+        zoneNameEl.textContent = "SUNLIGHT ZONE";
+        zoneDescEl.textContent = "0m - 999m // REEF WATERS";
+      }
+    }
+
+    function animateDepthCounter(startVal, endVal) {
+      if (startVal === endVal) return;
+      const steps = 15;
+      let step = 0;
+      const inc = (endVal - startVal) / steps;
+      const counter = setInterval(() => {
+        step++;
+        if (step >= steps) {
+          depthValEl.textContent = `${endVal}m`;
+          clearInterval(counter);
+        } else {
+          depthValEl.textContent = `${Math.round(startVal + inc * step)}m`;
+        }
+      }, 25);
     }
 
     function convertDatasetToPrompts(divesData) {
       const loaded = [];
       if (!Array.isArray(divesData)) return loaded;
-
       for (const dive of divesData) {
         if (!Array.isArray(dive.prompts)) continue;
         for (const item of dive.prompts) {
@@ -451,7 +817,7 @@
           }
           if (Object.keys(answersMap).length > 0) {
             loaded.push({
-              category: dive.date ? `Dive #${dive.n || ""} (${dive.date})` : "Krillion Archive",
+              category: dive.date ? `DIVE #${dive.n || ""} // ${dive.date}` : "KRILLION ARCHIVE",
               prompt: item.q,
               answers: answersMap
             });
@@ -464,27 +830,27 @@
     async function initPromptBank() {
       try {
         const res = await fetch(DATASET_URL);
-        if (!res.ok) throw new Error("Network response not ok");
+        if (!res.ok) throw new Error("Network error");
         const json = await res.json();
         const externalPrompts = convertDatasetToPrompts(json);
         if (externalPrompts.length > 0) {
           PROMPT_BANK.splice(0, PROMPT_BANK.length, ...externalPrompts);
-          poolCountEl.textContent = `${PROMPT_BANK.length} Repo Questions Loaded`;
+          poolCountEl.textContent = `${PROMPT_BANK.length} REPO QUESTIONS LOADED`;
         } else {
-          poolCountEl.textContent = `${PROMPT_BANK.length} Backup Questions`;
+          poolCountEl.textContent = `${PROMPT_BANK.length} BACKUP QUESTIONS`;
         }
       } catch (err) {
-        poolCountEl.textContent = `${PROMPT_BANK.length} Backup Questions (Offline/Blocked)`;
+        poolCountEl.textContent = `${PROMPT_BANK.length} BACKUP QUESTIONS (OFFLINE)`;
       }
       startRound();
     }
 
     function getTierInfo(pts) {
-      if (pts >= 90) return { label: "One in a Krillion!", cls: "tier-krillion" };
-      if (pts >= 65) return { label: "Abyssal Find", cls: "tier-abyssal" };
-      if (pts >= 35) return { label: "Deep Water", cls: "tier-deep" };
-      if (pts > 0) return { label: "Coral Reef (Common)", cls: "tier-reef" };
-      return { label: "Surface Miss", cls: "tier-miss" };
+      if (pts >= 90) return { label: "★ ONE IN A KRILLION! ★", cls: "tier-krillion" };
+      if (pts >= 65) return { label: "ABYSSAL FIND", cls: "tier-abyssal" };
+      if (pts >= 35) return { label: "DEEP WATER", cls: "tier-deep" };
+      if (pts > 0) return { label: "CORAL REEF", cls: "tier-reef" };
+      return { label: "SURFACE MISS", cls: "tier-miss" };
     }
 
     function pickNextPrompt() {
@@ -501,7 +867,7 @@
       clearInterval(timerInterval);
       currentPrompt = pickNextPrompt();
 
-      roundValEl.textContent = mode === "dive" ? `${round} / ${MAX_DIVE_ROUNDS}` : `${round}`;
+      roundValEl.textContent = mode === "dive" ? `${round}/${MAX_DIVE_ROUNDS}` : `${round}`;
       categoryTagEl.textContent = currentPrompt.category;
       promptTextEl.textContent = currentPrompt.prompt;
 
@@ -519,14 +885,18 @@
         timerInterval = setInterval(() => {
           timeLeft -= 1;
           updateTimerUI();
+          if (timeLeft <= 5 && timeLeft > 0) {
+            playChiptune([[880, 0.06]]);
+          }
           if (timeLeft <= 0) {
             clearInterval(timerInterval);
             evaluateGuess("");
           }
         }, 1000);
       } else {
-        timerValEl.textContent = "OFF";
+        timerValEl.textContent = "INF";
         timerBarEl.style.width = "100%";
+        timerBarEl.classList.remove("low");
       }
     }
 
@@ -534,6 +904,7 @@
       if (!timerEnabled) return;
       timerValEl.textContent = `${timeLeft}s`;
       timerBarEl.style.width = `${(timeLeft / 25) * 100}%`;
+      timerBarEl.classList.toggle("low", timeLeft <= 7);
     }
 
     function evaluateGuess(rawInput) {
@@ -544,12 +915,15 @@
       const clean = rawInput.trim().toLowerCase();
       const pts = currentPrompt.answers[clean] || 0;
       const meters = pts * 10;
+      const oldDepth = depthMeters;
       depthMeters += meters;
-      depthValEl.textContent = `${depthMeters} m`;
+
+      animateDepthCounter(oldDepth, depthMeters);
+      updateDepthZone();
 
       if (depthMeters > bestDepth) {
         bestDepth = depthMeters;
-        bestValEl.textContent = `${bestDepth} m`;
+        bestValEl.textContent = `${bestDepth}m`;
         localStorage.setItem("deep_dive_best_m", String(bestDepth));
       }
 
@@ -558,52 +932,61 @@
       tierBadge.className = `tier-badge ${tier.cls}`;
 
       if (pts > 0) {
-        playTone(pts >= 65 ? 660 : 440, 0.35, "triangle");
-        resultMain.innerHTML = `<strong>"${clean}"</strong> earned <strong>${pts} pts</strong> (+${meters} m deeper)!`;
+        subBoostFrames = 45; // Trigger submarine turbo bubbles!
+        if (pts >= 85) {
+          playChiptune([[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.22]]);
+        } else {
+          playChiptune([[440, 0.09], [660, 0.16]]);
+        }
+        resultMain.innerHTML = `"${clean.toUpperCase()}" = <strong>${pts} PTS</strong> (+${meters}m)`;
       } else {
-        playTone(180, 0.3, "sawtooth");
+        // Trigger pixel screen shake on miss
+        gamePanel.classList.remove("shake");
+        void gamePanel.offsetWidth;
+        gamePanel.classList.add("shake");
+        playChiptune([[220, 0.12], [146, 0.22]]);
         resultMain.innerHTML = clean
-          ? `<strong>"${clean}"</strong> wasn't in the recorded picks for this prompt (+0 m).`
-          : `Time ran out! (+0 m).`;
+          ? `"${clean.toUpperCase()}" NOT IN DATASET (+0m)`
+          : `OXYGEN DEPLETED! (+0m)`;
       }
 
       const sorted = Object.entries(currentPrompt.answers).sort((a, b) => b[1] - a[1]);
-      const topRare = sorted.slice(0, 3).map(([ans, p]) => `${ans} (${p} pts)`).join(" • ");
-      rarestReveal.textContent = `Sample rare picks in dataset: ${topRare}`;
+      const topRare = sorted.slice(0, 3).map(([ans, p]) => `${ans.toUpperCase()} (${p})`).join(" | ");
+      rarestReveal.textContent = `RAREST PICKS: ${topRare}`;
 
       resultCard.classList.remove("hidden");
       nextBtn.classList.remove("hidden");
 
       if (mode === "dive" && round >= MAX_DIVE_ROUNDS) {
-        nextBtn.textContent = "View Final Dive Report →";
+        nextBtn.textContent = "VIEW DIVE LOG >>";
       } else {
-        nextBtn.textContent = "Descend to Next Round →";
+        nextBtn.textContent = "DESCEND NEXT ROUND >>";
       }
 
       diveHistory.push({
-        prompt: currentPrompt.prompt,
-        guess: clean || "(No answer)",
+        guess: clean ? clean.toUpperCase() : "(TIMEOUT)",
         meters
       });
     }
 
     function showSummary() {
+      playChiptune([[523, 0.1], [659, 0.1], [784, 0.1], [1046, 0.3]]);
       gamePanel.classList.add("hidden");
       summaryPanel.classList.remove("hidden");
-      document.getElementById("final-depth").textContent = `${depthMeters} m`;
+      document.getElementById("final-depth").textContent = `${depthMeters}m`;
 
-      let rank = "Snorkeler";
-      if (depthMeters >= 4500) rank = "One in a Krillion Legend";
-      else if (depthMeters >= 3000) rank = "Mariana Trench Pioneer";
-      else if (depthMeters >= 1800) rank = "Deep-Sea Submersible";
-      else if (depthMeters >= 800) rank = "Reef Diver";
-      document.getElementById("final-rank-title").textContent = rank;
+      let rank = "SNORKELER";
+      if (depthMeters >= 4500) rank = "ONE IN A KRILLION";
+      else if (depthMeters >= 3000) rank = "TRENCH PIONEER";
+      else if (depthMeters >= 1800) rank = "DEEP SUBMERSIBLE";
+      else if (depthMeters >= 800) rank = "REEF DIVER";
+      document.getElementById("final-rank-title").textContent = `RANK: ${rank}`;
 
       const list = document.getElementById("summary-list");
       list.innerHTML = "";
       diveHistory.forEach((item, i) => {
         const li = document.createElement("li");
-        li.innerHTML = `<span><strong>R${i + 1}:</strong> ${item.guess}</span><strong>+${item.meters} m</strong>`;
+        li.innerHTML = `<span>R${i + 1}: ${item.guess}</span><strong style="color: var(--gold);">+${item.meters}m</strong>`;
         list.appendChild(li);
       });
     }
@@ -617,7 +1000,8 @@
       depthMeters = 0;
       diveHistory = [];
       usedIndices.clear();
-      depthValEl.textContent = "0 m";
+      depthValEl.textContent = "0m";
+      updateDepthZone();
 
       summaryPanel.classList.add("hidden");
       gamePanel.classList.remove("hidden");
@@ -644,16 +1028,17 @@
 
     soundToggleBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+      soundToggleBtn.textContent = soundEnabled ? "SFX:ON" : "SFX:OFF";
     });
 
     toggleTimerBtn.addEventListener("click", () => {
       timerEnabled = !timerEnabled;
-      toggleTimerBtn.textContent = timerEnabled ? "Pause Timer (Relaxed)" : "Enable 25s Timer";
+      toggleTimerBtn.textContent = timerEnabled ? "PAUSE OXYGEN TIMER" : "ENABLE 25S TIMER";
       if (!timerEnabled) {
         clearInterval(timerInterval);
-        timerValEl.textContent = "OFF";
+        timerValEl.textContent = "INF";
         timerBarEl.style.width = "100%";
+        timerBarEl.classList.remove("low");
       } else if (!guessInput.disabled) {
         startRound();
       }
