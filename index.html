@@ -3,20 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEEP DIVE // Pixel Krillion</title>
+  <title>DEEP DIVE // Krillion </title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --panel-bg: #071b2e;
-      --panel-border: #38bdf8;
-      --panel-shadow: #010912;
       --gold: #facc15;
       --mint: #4ade80;
       --coral: #f87171;
       --purple: #c084fc;
       --orange: #fb923c;
+      --cyan: #38bdf8;
     }
 
     * {
@@ -25,254 +23,152 @@
       image-rendering: pixelated;
     }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      color: #f8fafc;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: #020617;
-      overflow-x: hidden;
+      color: #f8fafc;
     }
 
-    #ocean-canvas {
+    /* Fullscreen Live Dive Canvas */
+    #dive-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
-      pointer-events: none;
     }
 
-    .scanlines {
+    /* Minimal Top Bar */
+    .top-bar {
       position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.16) 3px,
-        rgba(0, 0, 0, 0.16) 4px
-      );
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 720px;
-    }
-
-    header {
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 3;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
       gap: 10px;
+      pointer-events: none;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .hud-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(2, 12, 24, 0.85);
+      border: 3px solid #38bdf8;
+      box-shadow: 3px 3px 0 #01070f;
+      padding: 8px 10px;
+      font-size: 0.62rem;
       color: #e0f2fe;
-      text-shadow: 3px 3px 0px #020617;
     }
 
-    .pixel-box {
-      background: rgba(7, 27, 46, 0.93);
-      border: 4px solid var(--panel-border);
-      box-shadow:
-        0 0 0 4px var(--panel-shadow),
-        8px 8px 0 4px rgba(0, 0, 0, 0.55);
-      padding: 20px;
+    .hud-pill strong {
+      color: var(--gold);
     }
 
-    .mode-pills {
+    .hud-pill.danger {
+      border-color: var(--coral);
+      color: #fecaca;
+    }
+
+    .hud-pill.danger strong {
+      color: var(--coral);
+    }
+
+    .ctrl-strip {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    .pixel-btn {
-      padding: 9px 10px;
+    .px-btn {
+      background: rgba(8, 32, 54, 0.9);
       border: 3px solid #7dd3fc;
-      background: #0c4a6e;
+      box-shadow: 3px 3px 0 #01070f;
       color: #e0f2fe;
-      font-size: 0.56rem;
+      padding: 8px 10px;
+      font-size: 0.54rem;
       cursor: pointer;
-      box-shadow: 3px 3px 0px #020617;
-      transition: transform 0.05s steps(2);
     }
 
-    .pixel-btn:hover:not(:disabled) {
+    .px-btn:hover:not(:disabled) {
       background: #0284c7;
       color: #fff;
     }
 
-    .pixel-btn:active:not(:disabled) {
-      transform: translate(3px, 3px);
-      box-shadow: 0px 0px 0px #020617;
+    .px-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #01070f;
     }
 
-    .pixel-btn.active {
+    .px-btn.active {
       background: var(--gold);
       border-color: #fef08a;
       color: #020617;
     }
 
-    .pixel-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    /* Compact Active Round Dock (Bottom Center so you see the dive!) */
+    .round-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      width: calc(100% - 28px);
+      max-width: 680px;
+      background: rgba(4, 18, 34, 0.9);
+      border: 4px solid #38bdf8;
+      box-shadow:
+        0 0 0 3px #010811,
+        6px 6px 0 rgba(0, 0, 0, 0.65);
+      padding: 16px 18px;
     }
 
-    .sub-stage {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: rgba(2, 6, 23, 0.72);
-      border: 3px solid #1e3a8a;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
+    .round-dock.shake {
+      animation: shakeAnim 0.24s steps(3);
     }
 
-    #sub-canvas {
-      width: 96px;
-      height: 48px;
+    @keyframes shakeAnim {
+      0% { transform: translate(calc(-50% - 5px), 2px); }
+      33% { transform: translate(calc(-50% + 5px), -2px); }
+      66% { transform: translate(calc(-50% - 3px), -1px); }
+      100% { transform: translate(-50%, 0); }
     }
 
-    .zone-readout {
-      text-align: right;
-    }
-
-    .zone-title {
-      font-size: 0.66rem;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-
-    .zone-sub {
-      font-size: 0.5rem;
-      color: #94a3b8;
-    }
-
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat-box {
-      background: #04121e;
-      border: 3px solid #1d4ed8;
-      padding: 10px 6px;
-      text-align: center;
-    }
-
-    .stat-label {
-      display: block;
-      font-size: 0.5rem;
-      color: #7dd3fc;
-      margin-bottom: 6px;
-    }
-
-    .stat-val {
-      font-size: 0.76rem;
-      color: #fff;
-    }
-
-    .timer-bar-wrap {
-      width: 100%;
-      height: 16px;
-      background: #04121e;
-      border: 3px solid #38bdf8;
-      padding: 2px;
-      margin-bottom: 16px;
-    }
-
-    .timer-bar {
-      height: 100%;
-      width: 100%;
-      background: repeating-linear-gradient(
-        90deg,
-        #4ade80 0px,
-        #4ade80 12px,
-        #16a34a 12px,
-        #16a34a 16px
-      );
-      transition: width 0.25s steps(25);
-    }
-
-    .timer-bar.low {
-      background: repeating-linear-gradient(
-        90deg,
-        #f87171 0px,
-        #f87171 12px,
-        #dc2626 12px,
-        #dc2626 16px
-      );
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .category-tag {
-      display: inline-block;
-      font-size: 0.52rem;
-      color: var(--gold);
-      background: #04121e;
-      border: 2px solid var(--gold);
-      padding: 5px 8px;
-    }
-
-    .attempts-tag {
-      font-size: 0.52rem;
-      color: #7dd3fc;
-    }
-
-    #prompt-text {
-      margin: 0 0 10px;
-      font-size: 0.9rem;
-      line-height: 1.65;
+    .prompt-line {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      line-height: 1.6;
       color: #ffffff;
-      text-shadow: 2px 2px 0px #020617;
+      text-shadow: 2px 2px 0 #010811;
     }
 
-    .sub-hint {
-      margin: 0 0 14px;
-      font-size: 0.54rem;
-      line-height: 1.65;
-      color: #bae6fd;
-    }
-
-    form {
+    .guess-row {
       display: flex;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
     input[type="text"] {
       flex: 1;
-      min-width: 200px;
-      padding: 12px;
+      min-width: 0;
+      padding: 11px 12px;
       border: 3px solid #38bdf8;
-      background: #020617;
+      background: #010912;
       color: #fff;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       outline: none;
     }
 
@@ -280,315 +176,212 @@
       border-color: var(--gold);
     }
 
-    .dive-submit-btn {
-      padding: 12px 18px;
+    .go-btn {
+      padding: 11px 16px;
       border: 3px solid #fef08a;
       background: var(--gold);
       color: #020617;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       cursor: pointer;
-      box-shadow: 4px 4px 0px #020617;
+      box-shadow: 3px 3px 0 #010811;
     }
 
-    .dive-submit-btn:hover:not(:disabled) {
+    .go-btn:hover:not(:disabled) {
       background: #fde047;
     }
 
-    .dive-submit-btn:active:not(:disabled) {
-      transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0px #020617;
-    }
-
-    .dive-submit-btn:disabled {
+    .go-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .retry-banner {
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: rgba(248, 113, 113, 0.14);
-      border: 2px solid var(--coral);
-      color: #fecaca;
+    .retry-note {
+      margin-top: 10px;
       font-size: 0.54rem;
-      line-height: 1.6;
+      line-height: 1.5;
+      color: #fca5a5;
     }
 
-    .tried-list {
-      margin-top: 8px;
-      font-size: 0.5rem;
-      color: #94a3b8;
-    }
-
-    .result-card {
-      margin-top: 16px;
-      padding: 14px;
-      background: #04121e;
-      border: 3px solid #38bdf8;
-      animation: popIn 0.2s steps(3);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.94); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes screenShake {
-      0% { transform: translate(0, 0); }
-      25% { transform: translate(-6px, 4px); }
-      50% { transform: translate(6px, -4px); }
-      75% { transform: translate(-4px, -2px); }
-      100% { transform: translate(0, 0); }
-    }
-
-    .shake {
-      animation: screenShake 0.28s steps(4);
-    }
-
-    .tier-badge {
-      display: inline-block;
-      padding: 5px 8px;
-      font-size: 0.58rem;
-      margin-bottom: 10px;
-      border: 2px solid currentColor;
-    }
-
-    .t-100 { color: var(--gold); background: rgba(250, 204, 21, 0.16); }
-    .t-85 { color: var(--purple); background: rgba(192, 132, 252, 0.16); }
-    .t-60 { color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
-    .t-30 { color: var(--mint); background: rgba(74, 222, 128, 0.16); }
-    .t-15 { color: var(--orange); background: rgba(251, 146, 60, 0.16); }
-    .t-10 { color: #cbd5e1; background: rgba(148, 163, 184, 0.16); }
-    .t-0 { color: var(--coral); background: rgba(248, 113, 113, 0.16); }
-
-    #result-main {
-      font-size: 0.64rem;
-      line-height: 1.65;
-    }
-
-    .tier-legend {
+    .locked-box {
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 2px dashed #1e3a8a;
-      font-size: 0.5rem;
-      line-height: 1.8;
-      color: #94a3b8;
-    }
-
-    .tier-chip {
-      display: inline-block;
-      margin: 2px 6px 2px 0;
-      padding: 2px 6px;
-      border: 1px solid #334155;
-      background: #020617;
-      color: #e2e8f0;
-    }
-
-    .next-btn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 13px;
-      background: #0284c7;
-      border: 3px solid #7dd3fc;
-      color: #fff;
-      font-size: 0.7rem;
-      cursor: pointer;
-      box-shadow: 4px 4px 0px #020617;
-    }
-
-    .next-btn:hover {
-      background: #0369a1;
-    }
-
-    .summary-list {
-      list-style: none;
-      padding: 0;
-      margin: 14px 0;
-    }
-
-    .summary-list li {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px;
-      background: #04121e;
-      border: 2px solid #1e3a8a;
-      margin-bottom: 8px;
-      font-size: 0.54rem;
-      line-height: 1.55;
-    }
-
-    .controls-footer {
+      border-top: 2px solid rgba(56, 189, 248, 0.35);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 14px;
-      font-size: 0.5rem;
-      line-height: 1.5;
-      color: #94a3b8;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 8px;
     }
 
-    .link-btn {
-      background: none;
-      border: none;
-      color: #7dd3fc;
+    .locked-text {
+      font-size: 0.6rem;
+      line-height: 1.55;
+    }
+
+    .tier-100 { color: var(--gold); }
+    .tier-85 { color: var(--purple); }
+    .tier-60 { color: var(--cyan); }
+    .tier-30 { color: var(--mint); }
+    .tier-15 { color: var(--orange); }
+    .tier-10 { color: #e2e8f0; }
+    .tier-0 { color: var(--coral); }
+
+    .next-round-btn {
+      padding: 10px 14px;
+      border: 3px solid #7dd3fc;
+      background: #0284c7;
+      color: #fff;
+      font-size: 0.62rem;
       cursor: pointer;
-      text-decoration: underline;
-      font-size: 0.5rem;
+      box-shadow: 3px 3px 0 #010811;
+    }
+
+    .next-round-btn:hover {
+      background: #0369a1;
+    }
+
+    /* End-of-Dive Summary Modal */
+    .summary-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.72);
+    }
+
+    .summary-card {
+      width: 100%;
+      max-width: 520px;
+      background: #04121e;
+      border: 4px solid var(--gold);
+      box-shadow: 8px 8px 0 #01070f;
+      padding: 20px;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--gold);
+    }
+
+    .summary-card p {
+      margin: 0 0 14px;
+      font-size: 0.62rem;
+      line-height: 1.6;
+    }
+
+    .summary-rows {
+      list-style: none;
       padding: 0;
+      margin: 0 0 16px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .summary-rows li {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.54rem;
     }
 
     .hidden {
       display: none !important;
     }
-
-    @media (max-width: 560px) {
-      .hud { grid-template-columns: repeat(2, 1fr); }
-      .brand h1 { font-size: 0.95rem; }
-      #prompt-text { font-size: 0.78rem; }
-      .zone-readout { text-align: left; }
-    }
   </style>
 </head>
 <body>
-  <canvas id="ocean-canvas"></canvas>
-  <div class="scanlines"></div>
+  <canvas id="dive-canvas"></canvas>
 
-  <div class="app-shell">
-    <header>
-      <div class="brand">
-        <h1>DEEP DIVE</h1>
-      </div>
-      <div class="mode-pills">
-        <button id="mode-dive" class="pixel-btn active" type="button">7-DIVE</button>
-        <button id="mode-endless" class="pixel-btn" type="button">ENDLESS</button>
-        <button id="sound-toggle" class="pixel-btn" type="button">SFX:ON</button>
-      </div>
-    </header>
+  <div class="top-bar">
+    <div class="hud-strip">
+      <div class="hud-pill">DEPTH <strong id="depth-val">0m</strong></div>
+      <div class="hud-pill">ROUND <strong id="round-val">1/7</strong></div>
+      <div class="hud-pill">BEST <strong id="best-val">0m</strong></div>
+      <div id="clock-pill" class="hud-pill">TIME <strong id="timer-val">25s</strong></div>
+    </div>
 
-    <main id="game-panel" class="pixel-box">
-      <div class="sub-stage">
-        <canvas id="sub-canvas" width="48" height="24"></canvas>
-        <div class="zone-readout">
-          <div id="zone-name" class="zone-title">SUNLIGHT ZONE</div>
-          <div id="zone-desc" class="zone-sub">0m - 999m // 10m PER POINT</div>
-        </div>
-      </div>
-
-      <div class="hud">
-        <div class="stat-box">
-          <span class="stat-label">DEPTH</span>
-          <span id="depth-val" class="stat-val">0m</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">ROUND</span>
-          <span id="round-val" class="stat-val">1/7</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">RECORD</span>
-          <span id="best-val" class="stat-val">0m</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">CLOCK</span>
-          <span id="timer-val" class="stat-val">25s</span>
-        </div>
-      </div>
-
-      <div class="timer-bar-wrap">
-        <div id="timer-bar" class="timer-bar"></div>
-      </div>
-
-      <div class="meta-row">
-        <span id="category-tag" class="category-tag">LOADING CSV...</span>
-        <span id="attempts-tag" class="attempts-tag">ATTEMPTS: 0</span>
-      </div>
-
-      <h2 id="prompt-text">Reading krillion_answers.csv...</h2>
-      <p class="sub-hint">
-        KEEP TRYING WHILE TIME RUNS! YOUR FIRST ACCEPTED ANSWER LOCKS IN THE ROUND.
-      </p>
-
-      <form id="answer-form">
-        <input id="guess-input" type="text" placeholder="TYPE AN ANSWER & TRY..." autocomplete="off" required />
-        <button id="submit-btn" class="dive-submit-btn" type="submit">TRY</button>
-      </form>
-
-      <div id="retry-banner" class="retry-banner hidden">
-        <div id="retry-msg">NOT ACCEPTED — TRY ANOTHER ANSWER!</div>
-        <div id="tried-list" class="tried-list"></div>
-      </div>
-
-      <div id="result-card" class="result-card hidden">
-        <span id="tier-badge" class="tier-badge">TIER</span>
-        <div id="result-main"></div>
-        <div id="tier-legend" class="tier-legend"></div>
-      </div>
-
-      <button id="next-btn" class="next-btn hidden" type="button">DESCEND NEXT ROUND &gt;&gt;</button>
-
-      <div class="controls-footer">
-        <span id="pool-count">CONNECTING TO CSV...</span>
-        <button id="toggle-timer-btn" class="link-btn" type="button">PAUSE TIMER</button>
-      </div>
-    </main>
-
-    <section id="summary-panel" class="pixel-box hidden">
-      <span class="category-tag">DIVE COMPLETE</span>
-      <h2 id="final-rank-title" style="font-size: 0.95rem; color: var(--gold); margin: 8px 0;">RANK</h2>
-      <p class="sub-hint">TOTAL DEPTH: <strong id="final-depth" style="color: #fff;">0m</strong></p>
-      <ul id="summary-list" class="summary-list"></ul>
-      <button id="play-again-btn" class="dive-submit-btn" style="width: 100%;" type="button">NEW DIVE</button>
-    </section>
+    <div class="ctrl-strip">
+      <button id="mode-dive" class="px-btn active" type="button">7-DIVE</button>
+      <button id="mode-endless" class="px-btn" type="button">INFINITE</button>
+      <button id="timer-toggle" class="px-btn" type="button">TIMER:ON</button>
+      <button id="sfx-toggle" class="px-btn" type="button">SFX:ON</button>
+    </div>
   </div>
+
+  <main id="round-dock" class="round-dock">
+    <h1 id="prompt-text" class="prompt-line">Loading dive...</h1>
+
+    <form id="guess-form" class="guess-row">
+      <input id="guess-input" type="text" placeholder="Type answer..." autocomplete="off" required />
+      <button id="guess-btn" class="go-btn" type="submit">TRY</button>
+    </form>
+
+    <div id="retry-note" class="retry-note hidden"></div>
+
+    <div id="locked-box" class="locked-box hidden">
+      <div id="locked-text" class="locked-text"></div>
+      <button id="next-btn" class="next-round-btn" type="button">NEXT &gt;&gt;</button>
+    </div>
+  </main>
+
+  <section id="summary-modal" class="summary-modal hidden">
+    <div class="summary-card">
+      <h2 id="summary-title">DIVE COMPLETE</h2>
+      <p id="summary-depth">Reached 0m</p>
+      <ul id="summary-rows" class="summary-rows"></ul>
+      <button id="restart-btn" class="go-btn" style="width: 100%;" type="button">DIVE AGAIN</button>
+    </div>
+  </section>
 
   <script>
     // ==========================================================
-    // 1. PIXEL OCEAN & SUBMARINE SPRITE ENGINE
+    // 1. REAL PIXEL DIVE WORLD (Submarine actually descends!)
     // ==========================================================
-    const oceanCanvas = document.getElementById("ocean-canvas");
-    const oCtx = oceanCanvas.getContext("2d");
-    const subCanvas = document.getElementById("sub-canvas");
-    const sCtx = subCanvas.getContext("2d");
+    const canvas = document.getElementById("dive-canvas");
+    const ctx = canvas.getContext("2d");
 
-    let bubbles = [];
-    let fishes = [];
-    let subBoostFrames = 0;
-    let tick = 0;
+    let pxW = 0;
+    let pxH = 0;
+    const PX_SCALE = 4;
+
+    function resizeWorld() {
+      pxW = Math.ceil(window.innerWidth / PX_SCALE);
+      pxH = Math.ceil(window.innerHeight / PX_SCALE);
+      canvas.width = pxW;
+      canvas.height = pxH;
+      ctx.imageSmoothingEnabled = false;
+    }
+    window.addEventListener("resize", resizeWorld);
+    resizeWorld();
+
+    // Visual scroll coordinate in pixel-units; smoothly animates down as depthMeters rises
+    let visualDepthPx = 0;
+    let targetDepthPx = 0;
     let depthMeters = 0;
+    let subShake = 0;
+    let tick = 0;
 
-    function resizeOcean() {
-      const scale = 4;
-      oceanCanvas.width = Math.ceil(window.innerWidth / scale);
-      oceanCanvas.height = Math.ceil(window.innerHeight / scale);
-      oCtx.imageSmoothingEnabled = false;
-    }
+    const bubbles = Array.from({ length: 45 }, () => ({
+      x: Math.random() * 400,
+      y: Math.random() * 300,
+      size: Math.random() > 0.75 ? 2 : 1,
+      speed: 0.25 + Math.random() * 0.45
+    }));
 
-    window.addEventListener("resize", resizeOcean);
-    resizeOcean();
+    const fishColors = ["#fb923c", "#facc15", "#38bdf8", "#c084fc", "#4ade80"];
+    const fishes = Array.from({ length: 12 }, (_, i) => ({
+      x: Math.random() * 400,
+      y: 20 + Math.random() * 240,
+      dir: Math.random() > 0.5 ? 1 : -1,
+      speed: 0.25 + Math.random() * 0.4,
+      color: fishColors[i % fishColors.length]
+    }));
 
-    for (let i = 0; i < 36; i++) {
-      bubbles.push({
-        x: Math.random() * 400,
-        y: Math.random() * 300,
-        size: Math.random() > 0.7 ? 2 : 1,
-        speed: 0.25 + Math.random() * 0.45
-      });
-    }
-
-    const FISH_COLORS = ["#f97316", "#facc15", "#38bdf8", "#a855f7", "#4ade80"];
-    for (let i = 0; i < 8; i++) {
-      fishes.push({
-        x: Math.random() * 400,
-        y: 30 + Math.random() * 200,
-        dir: Math.random() > 0.5 ? 1 : -1,
-        speed: 0.2 + Math.random() * 0.35,
-        color: FISH_COLORS[i % FISH_COLORS.length]
-      });
-    }
-
-    const SUB_SPRITE = [
+    const SUB = [
       "......GGGG......",
       ".....GGGGGG.....",
       "....YYYYYYYY....",
@@ -598,114 +391,127 @@
       "..OOOOOOOOOOOO..",
       "....OOOOOOOO...."
     ];
+    const SUB_PAL = { Y: "#facc15", O: "#ca8a04", C: "#7dd3fc", G: "#94a3b8" };
 
-    const PALETTE = {
-      Y: "#facc15",
-      O: "#ca8a04",
-      C: "#7dd3fc",
-      G: "#94a3b8"
-    };
+    function drawSub(cx, cy) {
+      const bob = Math.round(Math.sin(tick * 0.08) * 2);
+      const jitter = subShake > 0 ? (tick % 2 === 0 ? 2 : -2) : 0;
+      const x = Math.floor(cx - 8 + jitter);
+      const y = Math.floor(cy - 4 + bob);
 
-    function drawSubmarine() {
-      sCtx.clearRect(0, 0, 48, 24);
-      const bobY = Math.round(Math.sin(tick * 0.08) * 1.5);
-      const shakeX = subBoostFrames > 0 ? (tick % 2 === 0 ? 1 : -1) : 0;
-      const offsetX = 16 + shakeX;
-      const offsetY = 7 + bobY;
+      // Propeller
+      ctx.fillStyle = tick % 6 < 3 ? "#f1f5f9" : "#475569";
+      ctx.fillRect(x - 2, y + 3, 2, 3);
 
-      sCtx.fillStyle = tick % 6 < 3 ? "#e2e8f0" : "#475569";
-      sCtx.fillRect(offsetX - 2, offsetY + 3, 2, 4);
-
-      for (let r = 0; r < SUB_SPRITE.length; r++) {
-        for (let c = 0; c < SUB_SPRITE[r].length; c++) {
-          const ch = SUB_SPRITE[r][c];
-          if (PALETTE[ch]) {
-            sCtx.fillStyle = PALETTE[ch];
-            sCtx.fillRect(offsetX + c, offsetY + r, 1, 1);
+      // Body
+      for (let r = 0; r < SUB.length; r++) {
+        for (let c = 0; c < SUB[r].length; c++) {
+          const k = SUB[r][c];
+          if (SUB_PAL[k]) {
+            ctx.fillStyle = SUB_PAL[k];
+            ctx.fillRect(x + c, y + r, 1, 1);
           }
         }
       }
 
-      sCtx.fillStyle = subBoostFrames > 0 ? "rgba(250, 204, 21, 0.35)" : "rgba(125, 211, 252, 0.22)";
-      sCtx.fillRect(offsetX + 16, offsetY + 4, 8, 2);
-      sCtx.fillRect(offsetX + 20, offsetY + 3, 10, 4);
+      // Headlight cone
+      ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+      for (let i = 1; i <= 14; i++) {
+        ctx.fillRect(x + 16 + i, y + 4 - Math.floor(i / 5), 1, 2 + Math.floor(i / 4) * 2);
+      }
 
-      if (subBoostFrames > 0) subBoostFrames--;
+      if (subShake > 0) subShake--;
     }
 
-    function drawPixelFish(f) {
-      const x = Math.floor(f.x);
-      const y = Math.floor(f.y + Math.sin(tick * 0.06 + f.x * 0.1) * 1.5);
-      oCtx.fillStyle = f.color;
-      oCtx.fillRect(x, y, 4, 2);
-      const tailOffset = f.dir === 1 ? -1 : 4;
-      const tailWag = tick % 10 < 5 ? 0 : 1;
-      oCtx.fillRect(x + tailOffset, y - tailWag, 1, 3);
-      oCtx.fillStyle = "#020617";
-      oCtx.fillRect(f.dir === 1 ? x + 3 : x, y, 1, 1);
-    }
-
-    function animateOcean() {
+    function renderDive() {
       tick++;
-      const w = oceanCanvas.width;
-      const h = oceanCanvas.height;
-
-      const grad = oCtx.createLinearGradient(0, 0, 0, h);
-      if (depthMeters < 1000) {
-        grad.addColorStop(0, "#0369a1");
-        grad.addColorStop(1, "#082f49");
-      } else if (depthMeters < 2500) {
-        grad.addColorStop(0, "#075985");
-        grad.addColorStop(1, "#041524");
+      // Smoothly dive toward targetDepthPx
+      targetDepthPx = depthMeters * 0.14;
+      const delta = targetDepthPx - visualDepthPx;
+      if (Math.abs(delta) > 0.05) {
+        visualDepthPx += delta * 0.08;
       } else {
-        grad.addColorStop(0, "#082f49");
-        grad.addColorStop(1, "#020617");
+        visualDepthPx = targetDepthPx;
       }
-      oCtx.fillStyle = grad;
-      oCtx.fillRect(0, 0, w, h);
 
-      if (depthMeters < 2500) {
-        oCtx.fillStyle = "rgba(125, 211, 252, 0.06)";
-        for (let i = 0; i < 5; i++) {
-          const beamX = ((i * 75 + Math.sin(tick * 0.01 + i) * 10) % w);
-          oCtx.fillRect(beamX, 0, 14, h * 0.65);
+      // Ocean color darkens smoothly as you dive deeper
+      const darkness = Math.min(1, depthMeters / 3500);
+      const topR = Math.round(3 * (1 - darkness) + 2 * darkness);
+      const topG = Math.round(105 * (1 - darkness) + 12 * darkness);
+      const topB = Math.round(161 * (1 - darkness) + 27 * darkness);
+      const botR = Math.round(8 * (1 - darkness) + 1 * darkness);
+      const botG = Math.round(47 * (1 - darkness) + 4 * darkness);
+      const botB = Math.round(73 * (1 - darkness) + 10 * darkness);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, pxH);
+      grad.addColorStop(0, `rgb(${topR},${topG},${topB})`);
+      grad.addColorStop(1, `rgb(${botR},${botG},${botB})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, pxW, pxH);
+
+      // Surface waves when near top
+      const surfaceScreenY = Math.floor(24 - visualDepthPx);
+      if (surfaceScreenY > -10 && surfaceScreenY < pxH) {
+        ctx.fillStyle = "#38bdf8";
+        for (let x = 0; x < pxW; x += 4) {
+          const wy = surfaceScreenY + Math.round(Math.sin((x + tick * 1.4) * 0.08) * 1.5);
+          ctx.fillRect(x, wy, 4, 3);
         }
+        ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
+        ctx.fillRect(0, surfaceScreenY - 2, pxW, 2);
       }
 
+      // Depth meter tick lines scrolling past in the water column
+      const lineSpacing = 45;
+      const scrollOffset = ((visualDepthPx % lineSpacing) + lineSpacing) % lineSpacing;
+      ctx.fillStyle = "rgba(125, 211, 252, 0.12)";
+      for (let y = -scrollOffset; y < pxH; y += lineSpacing) {
+        ctx.fillRect(8, Math.floor(y), 6, 1);
+        ctx.fillRect(pxW - 14, Math.floor(y), 6, 1);
+      }
+
+      // Swimming pixel fish
       for (const f of fishes) {
         f.x += f.speed * f.dir;
-        if (f.x > w + 10) f.x = -10;
-        if (f.x < -10) f.x = w + 10;
-        drawPixelFish(f);
+        if (f.x > pxW + 8) f.x = -8;
+        if (f.x < -8) f.x = pxW + 8;
+        const fy = Math.floor(f.y);
+        const fx = Math.floor(f.x);
+        ctx.fillStyle = f.color;
+        ctx.fillRect(fx, fy, 4, 2);
+        ctx.fillRect(fx + (f.dir === 1 ? -1 : 4), fy - (tick % 10 < 5 ? 0 : 1), 1, 3);
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(f.dir === 1 ? fx + 3 : fx, fy, 1, 1);
       }
 
-      const speedMult = subBoostFrames > 0 ? 4.5 : 1;
-      oCtx.fillStyle = "rgba(186, 230, 253, 0.45)";
+      // Rising bubbles (faster when descending!)
+      const divingFast = Math.abs(delta) > 0.5;
+      ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
       for (const b of bubbles) {
-        b.y -= b.speed * speedMult;
-        if (b.y < -5) {
-          b.y = h + 5;
-          b.x = Math.random() * w;
+        b.y -= b.speed * (divingFast ? 2.5 : 1);
+        if (b.y < -4) {
+          b.y = pxH + 4;
+          b.x = Math.random() * pxW;
         }
-        const wobbleX = Math.floor(b.x + Math.sin(tick * 0.05 + b.y * 0.1) * 1);
-        oCtx.fillRect(wobbleX, Math.floor(b.y), b.size, b.size);
+        ctx.fillRect(Math.floor(b.x), Math.floor(b.y), b.size, b.size);
       }
 
-      drawSubmarine();
-      requestAnimationFrame(animateOcean);
-    }
+      // Position submarine in upper-middle water above the round dock
+      const subX = Math.floor(pxW * 0.5);
+      const subY = Math.floor(Math.max(48, Math.min(pxH * 0.42, 70 + Math.sin(tick * 0.03) * 6)));
+      drawSub(subX, subY);
 
-    animateOcean();
+      requestAnimationFrame(renderDive);
+    }
+    renderDive();
 
     // ==========================================================
-    // 2. CSV PARSER + CUSTOM BONUS ANSWERS FOR COMMON MISSES
-    // Add any extra answers you want here:
-    // "normalized prompt substring": { "answer": { points, tier } }
+    // 2. CSV PARSER + BONUS ANSWERS
     // ==========================================================
     const CSV_URL =
       "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_answers.csv";
 
-    const CUSTOM_BONUS_ANSWERS = {
+    const BONUS_ANSWERS = {
       "cars": {
         "lightning mcqueen": { points: 10, tier: "Plankton" },
         "mater": { points: 10, tier: "Plankton" },
@@ -719,36 +525,30 @@
       }
     };
 
-    const FALLBACK_PROMPTS = [
+    const BACKUP_PROMPTS = [
       {
-        diveNumber: "0",
-        date: "BACKUP",
-        promptNumber: 1,
         prompt: "Name a planet in our solar system",
         answers: {
-          earth: { points: 10, tier: "Plankton", displayAnswer: "earth" },
-          mars: { points: 15, tier: "Too Clever", displayAnswer: "mars" },
-          jupiter: { points: 30, tier: "Schooler", displayAnswer: "jupiter" },
-          saturn: { points: 30, tier: "Schooler", displayAnswer: "saturn" },
-          venus: { points: 60, tier: "Rare", displayAnswer: "venus" },
-          mercury: { points: 60, tier: "Rare", displayAnswer: "mercury" },
-          neptune: { points: 85, tier: "Deep cut", displayAnswer: "neptune" },
-          uranus: { points: 100, tier: "One in a Krillion", displayAnswer: "uranus" }
+          earth: { points: 10, tier: "Plankton", label: "earth" },
+          mars: { points: 15, tier: "Too Clever", label: "mars" },
+          jupiter: { points: 30, tier: "Schooler", label: "jupiter" },
+          saturn: { points: 30, tier: "Schooler", label: "saturn" },
+          venus: { points: 60, tier: "Rare", label: "venus" },
+          mercury: { points: 60, tier: "Rare", label: "mercury" },
+          neptune: { points: 85, tier: "Deep cut", label: "neptune" },
+          uranus: { points: 100, tier: "One in a Krillion", label: "uranus" }
         }
       },
       {
-        diveNumber: "0",
-        date: "BACKUP",
-        promptNumber: 2,
         prompt: "Name a noble gas on the periodic table",
         answers: {
-          helium: { points: 15, tier: "Too Clever", displayAnswer: "helium" },
-          neon: { points: 30, tier: "Schooler", displayAnswer: "neon" },
-          argon: { points: 60, tier: "Rare", displayAnswer: "argon" },
-          krypton: { points: 60, tier: "Rare", displayAnswer: "krypton" },
-          xenon: { points: 85, tier: "Deep cut", displayAnswer: "xenon" },
-          radon: { points: 85, tier: "Deep cut", displayAnswer: "radon" },
-          oganesson: { points: 100, tier: "One in a Krillion", displayAnswer: "oganesson" }
+          helium: { points: 15, tier: "Too Clever", label: "helium" },
+          neon: { points: 30, tier: "Schooler", label: "neon" },
+          argon: { points: 60, tier: "Rare", label: "argon" },
+          krypton: { points: 60, tier: "Rare", label: "krypton" },
+          xenon: { points: 85, tier: "Deep cut", label: "xenon" },
+          radon: { points: 85, tier: "Deep cut", label: "radon" },
+          oganesson: { points: 100, tier: "One in a Krillion", label: "oganesson" }
         }
       }
     ];
@@ -758,63 +558,39 @@
       let row = [];
       let field = "";
       let inQuotes = false;
-      const cleanText = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+      const clean = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 
-      for (let i = 0; i < cleanText.length; i++) {
-        const ch = cleanText[i];
-        const next = cleanText[i + 1];
-
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
         if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            field += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            field += ch;
-          }
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { field += ch; }
         } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ",") {
-            row.push(field);
-            field = "";
-          } else if (ch === "\n") {
-            row.push(field);
-            rows.push(row);
-            row = [];
-            field = "";
-          } else if (ch !== "\r") {
-            field += ch;
-          }
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(field); field = ""; }
+          else if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+          else if (ch !== "\r") { field += ch; }
         }
       }
-
-      if (field.length > 0 || row.length > 0) {
-        row.push(field);
-        rows.push(row);
-      }
-
+      if (field.length || row.length) { row.push(field); rows.push(row); }
       if (rows.length < 2) return [];
 
       const headers = rows[0].map((h) => h.trim().toLowerCase());
-      const records = [];
-
+      const out = [];
       for (let r = 1; r < rows.length; r++) {
         const cols = rows[r];
         if (cols.length === 1 && cols[0].trim() === "") continue;
         const obj = {};
-        for (let c = 0; c < headers.length; c++) {
-          obj[headers[c]] = (cols[c] ?? "").trim();
-        }
-        records.push(obj);
+        for (let c = 0; c < headers.length; c++) obj[headers[c]] = (cols[c] ?? "").trim();
+        out.push(obj);
       }
-
-      return records;
+      return out;
     }
 
-    function normalizeAnswer(str) {
-      return String(str || "")
+    function norm(s) {
+      return String(s || "")
         .toLowerCase()
         .replace(/['’]/g, "")
         .replace(/[^a-z0-9\s-]/g, " ")
@@ -822,484 +598,302 @@
         .trim();
     }
 
-    function mergeCustomAnswers(entry) {
-      const pLower = entry.prompt.toLowerCase();
-      for (const [topicKey, extraMap] of Object.entries(CUSTOM_BONUS_ANSWERS)) {
-        if (pLower.includes(topicKey)) {
-          for (const [ansRaw, info] of Object.entries(extraMap)) {
-            const norm = normalizeAnswer(ansRaw);
-            if (norm && !entry.answers[norm]) {
-              entry.answers[norm] = {
-                points: info.points,
-                tier: info.tier,
-                displayAnswer: ansRaw
-              };
+    function buildPrompts(records) {
+      const map = new Map();
+      for (const rec of records) {
+        const prompt = rec.prompt || "";
+        const rawAns = rec.answer || "";
+        const pts = Number(rec.points) || 0;
+        const tier = rec.tier || "Plankton";
+        if (!prompt || !rawAns || pts <= 0) continue;
+
+        const key = `${rec.dive_number || ""}__${rec.prompt_number || ""}__${prompt}`;
+        if (!map.has(key)) map.set(key, { prompt, answers: {} });
+
+        const k = norm(rawAns);
+        if (k) {
+          const cur = map.get(key).answers[k];
+          if (!cur || pts > cur.points) {
+            map.get(key).answers[k] = { points: pts, tier, label: rawAns };
+          }
+        }
+      }
+
+      const list = Array.from(map.values()).filter((p) => Object.keys(p.answers).length > 0);
+      for (const item of list) {
+        const pLow = item.prompt.toLowerCase();
+        for (const [sub, extra] of Object.entries(BONUS_ANSWERS)) {
+          if (pLow.includes(sub)) {
+            for (const [ans, info] of Object.entries(extra)) {
+              const nk = norm(ans);
+              if (nk && !item.answers[nk]) {
+                item.answers[nk] = { points: info.points, tier: info.tier, label: ans };
+              }
             }
           }
         }
       }
-    }
-
-    function buildPromptsFromCSVRecords(records) {
-      const promptMap = new Map();
-
-      for (const rec of records) {
-        const diveNum = rec.dive_number || "";
-        const date = rec.date || "";
-        const promptNum = Number(rec.prompt_number) || 1;
-        const promptText = rec.prompt || "";
-        const tierName = rec.tier || "Plankton";
-        const pts = Number(rec.points) || 0;
-        const rawAns = rec.answer || "";
-
-        if (!promptText || !rawAns || pts <= 0) continue;
-
-        const key = `${diveNum}__${promptNum}__${promptText}`;
-        if (!promptMap.has(key)) {
-          promptMap.set(key, {
-            diveNumber: diveNum,
-            date,
-            promptNumber: promptNum,
-            prompt: promptText,
-            answers: {}
-          });
-        }
-
-        const entry = promptMap.get(key);
-        const normAns = normalizeAnswer(rawAns);
-        if (normAns) {
-          const existing = entry.answers[normAns];
-          if (!existing || pts > existing.points) {
-            entry.answers[normAns] = {
-              points: pts,
-              tier: tierName,
-              displayAnswer: rawAns
-            };
-          }
-        }
-      }
-
-      const list = Array.from(promptMap.values()).filter(
-        (p) => Object.keys(p.answers).length > 0
-      );
-      list.forEach(mergeCustomAnswers);
       return list;
     }
 
     // ==========================================================
-    // 3. GAME STATE (RETRY UNTIL FIRST ACCEPTED ANSWER)
+    // 3. ROUND GAMEPLAY (RETRY UNTIL FIRST ACCEPTED HIT)
     // ==========================================================
-    let promptPool = [...FALLBACK_PROMPTS];
-    let mode = "dive";
-    let timerEnabled = true;
-    let soundEnabled = true;
+    let pool = [...BACKUP_PROMPTS];
+    let mode = "dive"; // "dive" (7 rounds) or "endless"
+    let timerOn = true;
+    let sfxOn = true;
     let round = 1;
-    const MAX_DIVE_ROUNDS = 7;
+    const MAX_ROUNDS = 7;
     let bestDepth = Number(localStorage.getItem("deep_dive_best_m") || 0);
     let timeLeft = 25;
-    let timerInterval = null;
-    let roundLocked = false;
-    let currentPrompt = null;
-    let usedIndices = new Set();
-    let diveHistory = [];
-    let attemptsThisRound = 0;
-    let triedWrongGuesses = [];
+    let timerId = null;
+    let locked = false;
+    let activePrompt = null;
+    let usedIdx = new Set();
+    let history = [];
+    let tried = [];
 
-    const gamePanel = document.getElementById("game-panel");
-    const summaryPanel = document.getElementById("summary-panel");
-    const modeDiveBtn = document.getElementById("mode-dive");
-    const modeEndlessBtn = document.getElementById("mode-endless");
-    const soundToggleBtn = document.getElementById("sound-toggle");
-    const depthValEl = document.getElementById("depth-val");
-    const roundValEl = document.getElementById("round-val");
-    const bestValEl = document.getElementById("best-val");
-    const timerValEl = document.getElementById("timer-val");
-    const timerBarEl = document.getElementById("timer-bar");
-    const categoryTagEl = document.getElementById("category-tag");
-    const attemptsTagEl = document.getElementById("attempts-tag");
-    const promptTextEl = document.getElementById("prompt-text");
-    const answerForm = document.getElementById("answer-form");
-    const guessInput = document.getElementById("guess-input");
-    const submitBtn = document.getElementById("submit-btn");
-    const retryBanner = document.getElementById("retry-banner");
-    const retryMsgEl = document.getElementById("retry-msg");
-    const triedListEl = document.getElementById("tried-list");
-    const resultCard = document.getElementById("result-card");
-    const tierBadge = document.getElementById("tier-badge");
-    const resultMain = document.getElementById("result-main");
-    const tierLegend = document.getElementById("tier-legend");
+    const depthEl = document.getElementById("depth-val");
+    const roundEl = document.getElementById("round-val");
+    const bestEl = document.getElementById("best-val");
+    const timerEl = document.getElementById("timer-val");
+    const clockPill = document.getElementById("clock-pill");
+    const dockEl = document.getElementById("round-dock");
+    const promptEl = document.getElementById("prompt-text");
+    const formEl = document.getElementById("guess-form");
+    const inputEl = document.getElementById("guess-input");
+    const guessBtn = document.getElementById("guess-btn");
+    const retryEl = document.getElementById("retry-note");
+    const lockedBox = document.getElementById("locked-box");
+    const lockedText = document.getElementById("locked-text");
     const nextBtn = document.getElementById("next-btn");
-    const toggleTimerBtn = document.getElementById("toggle-timer-btn");
-    const poolCountEl = document.getElementById("pool-count");
-    const zoneNameEl = document.getElementById("zone-name");
-    const zoneDescEl = document.getElementById("zone-desc");
+    const summaryModal = document.getElementById("summary-modal");
 
-    bestValEl.textContent = `${bestDepth}m`;
+    bestEl.textContent = `${bestDepth}m`;
 
-    function playChiptune(notes) {
-      if (!soundEnabled) return;
+    function beep(notes) {
+      if (!sfxOn) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        let now = ctx.currentTime;
-        notes.forEach(([freq, dur]) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        let t = ac.currentTime;
+        notes.forEach(([f, d]) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
           osc.type = "square";
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + dur);
-          now += dur * 0.9;
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.07, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + d);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + d);
+          t += d * 0.9;
         });
       } catch (e) {}
     }
 
-    function updateDepthZone() {
-      if (depthMeters >= 3500) {
-        zoneNameEl.textContent = "HADAL TRENCH";
-        zoneDescEl.textContent = "3500m+ // KRILLION ABYSS";
-      } else if (depthMeters >= 2000) {
-        zoneNameEl.textContent = "MIDNIGHT ZONE";
-        zoneDescEl.textContent = "2000m - 3499m // PITCH DARK";
-      } else if (depthMeters >= 1000) {
-        zoneNameEl.textContent = "TWILIGHT ZONE";
-        zoneDescEl.textContent = "1000m - 1999m // DEEP CURRENT";
-      } else {
-        zoneNameEl.textContent = "SUNLIGHT ZONE";
-        zoneDescEl.textContent = "0m - 999m // REEF WATERS";
-      }
-    }
-
-    function animateDepthCounter(startVal, endVal) {
-      if (startVal === endVal) return;
-      const steps = 15;
-      let step = 0;
-      const inc = (endVal - startVal) / steps;
-      const counter = setInterval(() => {
-        step++;
-        if (step >= steps) {
-          depthValEl.textContent = `${endVal}m`;
-          clearInterval(counter);
-        } else {
-          depthValEl.textContent = `${Math.round(startVal + inc * step)}m`;
-        }
-      }, 25);
-    }
-
-    function lookupAnswer(answersObj, rawGuess) {
-      const clean = normalizeAnswer(rawGuess);
+    function matchAnswer(answers, rawGuess) {
+      const clean = norm(rawGuess);
       if (!clean) return null;
+      if (answers[clean]) return answers[clean];
 
-      if (answersObj[clean]) {
-        return answersObj[clean];
-      }
-
-      // Word-subset match for multi-word names (e.g. "mcqueen" -> "lightning mcqueen")
-      const guessTokens = clean.split(" ").filter(Boolean);
-      if (guessTokens.length > 0) {
+      const words = clean.split(" ").filter(Boolean);
+      if (words.length > 0) {
         let best = null;
-        for (const [ansKey, info] of Object.entries(answersObj)) {
-          const ansTokens = ansKey.split(" ");
-          const allMatched = guessTokens.every((tok) => ansTokens.includes(tok));
-          if (allMatched && (!best || info.points > best.points)) {
-            best = info;
+        for (const [key, val] of Object.entries(answers)) {
+          const kWords = key.split(" ");
+          if (words.every((w) => kWords.includes(w)) && (!best || val.points > best.points)) {
+            best = val;
           }
         }
         if (best) return best;
       }
-
       return null;
     }
 
-    function getTierClass(pts) {
-      if (pts >= 100) return "t-100";
-      if (pts >= 85) return "t-85";
-      if (pts >= 60) return "t-60";
-      if (pts >= 30) return "t-30";
-      if (pts >= 15) return "t-15";
-      if (pts >= 10) return "t-10";
-      return "t-0";
+    function tierClass(pts) {
+      if (pts >= 100) return "tier-100";
+      if (pts >= 85) return "tier-85";
+      if (pts >= 60) return "tier-60";
+      if (pts >= 30) return "tier-30";
+      if (pts >= 15) return "tier-15";
+      if (pts >= 10) return "tier-10";
+      return "tier-0";
     }
 
-    function pickNextPrompt() {
-      if (usedIndices.size >= promptPool.length) usedIndices.clear();
-      let idx;
-      do {
-        idx = Math.floor(Math.random() * promptPool.length);
-      } while (usedIndices.has(idx));
-      usedIndices.add(idx);
-      return promptPool[idx];
+    function nextPrompt() {
+      if (usedIdx.size >= pool.length) usedIdx.clear();
+      let i;
+      do { i = Math.floor(Math.random() * pool.length); } while (usedIdx.has(i));
+      usedIdx.add(i);
+      return pool[i];
     }
 
     function startRound() {
-      clearInterval(timerInterval);
-      currentPrompt = pickNextPrompt();
-      roundLocked = false;
-      attemptsThisRound = 0;
-      triedWrongGuesses = [];
+      clearInterval(timerId);
+      activePrompt = nextPrompt();
+      locked = false;
+      tried = [];
 
-      roundValEl.textContent = mode === "dive" ? `${round}/${MAX_DIVE_ROUNDS}` : `${round}`;
-      categoryTagEl.textContent = currentPrompt.date
-        ? `DIVE #${currentPrompt.diveNumber} // ${currentPrompt.date} // Q${currentPrompt.promptNumber}`
-        : "KRILLION CSV";
-      attemptsTagEl.textContent = "ATTEMPTS: 0";
-      promptTextEl.textContent = currentPrompt.prompt;
+      roundEl.textContent = mode === "dive" ? `${round}/${MAX_ROUNDS}` : `${round}`;
+      promptEl.textContent = activePrompt.prompt;
 
-      guessInput.value = "";
-      guessInput.disabled = false;
-      submitBtn.disabled = false;
-      retryBanner.classList.add("hidden");
-      triedListEl.textContent = "";
-      resultCard.classList.add("hidden");
-      nextBtn.classList.add("hidden");
-      guessInput.focus();
+      inputEl.value = "";
+      inputEl.disabled = false;
+      guessBtn.disabled = false;
+      retryEl.classList.add("hidden");
+      retryEl.textContent = "";
+      lockedBox.classList.add("hidden");
+      inputEl.focus();
 
       timeLeft = 25;
-      updateTimerUI();
+      updateClock();
 
-      if (timerEnabled) {
-        timerInterval = setInterval(() => {
+      if (timerOn) {
+        timerId = setInterval(() => {
           timeLeft -= 1;
-          updateTimerUI();
-          if (timeLeft <= 5 && timeLeft > 0) {
-            playChiptune([[880, 0.06]]);
-          }
-          if (timeLeft <= 0) {
-            lockRoundWithMatch(null, true);
-          }
+          updateClock();
+          if (timeLeft <= 5 && timeLeft > 0) beep([[880, 0.05]]);
+          if (timeLeft <= 0) lockRound(null, true);
         }, 1000);
       } else {
-        timerValEl.textContent = "INF";
-        timerBarEl.style.width = "100%";
-        timerBarEl.classList.remove("low");
+        timerEl.textContent = "OFF";
+        clockPill.classList.remove("danger");
       }
     }
 
-    function updateTimerUI() {
-      if (!timerEnabled) return;
-      timerValEl.textContent = `${timeLeft}s`;
-      timerBarEl.style.width = `${(timeLeft / 25) * 100}%`;
-      timerBarEl.classList.toggle("low", timeLeft <= 7);
+    function updateClock() {
+      if (!timerOn) return;
+      timerEl.textContent = `${timeLeft}s`;
+      clockPill.classList.toggle("danger", timeLeft <= 7);
     }
 
-    function lockRoundWithMatch(match, isTimeout) {
-      if (roundLocked) return;
-      roundLocked = true;
-      clearInterval(timerInterval);
+    function lockRound(hit, timeout) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timerId);
 
-      guessInput.disabled = true;
-      submitBtn.disabled = true;
-      retryBanner.classList.add("hidden");
+      inputEl.disabled = true;
+      guessBtn.disabled = true;
+      retryEl.classList.add("hidden");
 
-      const pts = match ? match.points : 0;
+      const pts = hit ? hit.points : 0;
       const meters = pts * 10;
-      const oldDepth = depthMeters;
       depthMeters += meters;
-
-      animateDepthCounter(oldDepth, depthMeters);
-      updateDepthZone();
+      depthEl.textContent = `${depthMeters}m`;
 
       if (depthMeters > bestDepth) {
         bestDepth = depthMeters;
-        bestValEl.textContent = `${bestDepth}m`;
+        bestEl.textContent = `${bestDepth}m`;
         localStorage.setItem("deep_dive_best_m", String(bestDepth));
       }
 
-      tierBadge.className = `tier-badge ${getTierClass(pts)}`;
-
-      if (match && pts > 0) {
-        subBoostFrames = 45;
-        if (pts >= 85) {
-          playChiptune([[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.22]]);
-        } else {
-          playChiptune([[440, 0.09], [660, 0.16]]);
-        }
-        tierBadge.textContent = `${match.tier.toUpperCase()} (${pts} PTS)`;
-        resultMain.innerHTML = `LOCKED IN: "<strong>${match.displayAnswer.toUpperCase()}</strong>" -> <strong>+${meters}m</strong> DIVE!`;
+      if (hit && pts > 0) {
+        beep(pts >= 85 ? [[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.2]] : [[440, 0.08], [660, 0.14]]);
+        lockedText.innerHTML = `<span class="${tierClass(pts)}">${hit.tier.toUpperCase()} (${pts} PTS)</span> — <strong>${hit.label.toUpperCase()}</strong> (+${meters}m)`;
       } else {
-        gamePanel.classList.remove("shake");
-        void gamePanel.offsetWidth;
-        gamePanel.classList.add("shake");
-        playChiptune([[220, 0.12], [146, 0.22]]);
-        tierBadge.textContent = isTimeout ? "TIME UP (0 PTS)" : "NO MATCH (0 PTS)";
-        resultMain.innerHTML = isTimeout
-          ? `CLOCK HIT ZERO BEFORE AN ACCEPTED ANSWER (+0m).`
-          : `NO ACCEPTED ANSWER FOUND (+0m).`;
+        subShake = 18;
+        beep([[200, 0.12], [140, 0.2]]);
+        lockedText.innerHTML = `<span class="tier-0">${timeout ? "TIME UP" : "NO HIT"} (+0m)</span>`;
       }
 
-      const byTier = new Map();
-      for (const info of Object.values(currentPrompt.answers)) {
-        const key = `${info.points}__${info.tier}`;
-        if (!byTier.has(key)) {
-          byTier.set(key, { points: info.points, tier: info.tier, items: [] });
-        }
-        byTier.get(key).items.push(info.displayAnswer);
-      }
-
-      const sortedTiers = Array.from(byTier.values()).sort((a, b) => b.points - a.points);
-      tierLegend.innerHTML = sortedTiers
-        .map(
-          (t) =>
-            `<span class="tier-chip">[${t.tier} ${t.points}pt] ${t.items.slice(0, 4).join(", ")}</span>`
-        )
-        .join("");
-
-      resultCard.classList.remove("hidden");
-      nextBtn.classList.remove("hidden");
-
-      if (mode === "dive" && round >= MAX_DIVE_ROUNDS) {
-        nextBtn.textContent = "VIEW DIVE REPORT >>";
-      } else {
-        nextBtn.textContent = "DESCEND NEXT ROUND >>";
-      }
-
-      diveHistory.push({
-        guess: match ? match.displayAnswer.toUpperCase() : "(NONE)",
-        tierLabel: match ? `${match.tier} (${pts}pt)` : "Miss",
-        meters
-      });
+      lockedBox.classList.remove("hidden");
+      nextBtn.textContent = (mode === "dive" && round >= MAX_ROUNDS) ? "FINISH >>" : "NEXT >>";
+      history.push({ guess: hit ? hit.label.toUpperCase() : "—", meters });
     }
 
-    function handleAttempt(rawInput) {
-      if (roundLocked) return;
-      const clean = normalizeAnswer(rawInput);
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (locked) return;
+      const clean = norm(inputEl.value);
       if (!clean) return;
 
-      attemptsThisRound += 1;
-      attemptsTagEl.textContent = `ATTEMPTS: ${attemptsThisRound}`;
-
-      const match = lookupAnswer(currentPrompt.answers, clean);
-
-      if (match && match.points > 0) {
-        // First accepted answer wins and locks the round!
-        lockRoundWithMatch(match, false);
+      const hit = matchAnswer(activePrompt.answers, clean);
+      if (hit && hit.points > 0) {
+        lockRound(hit, false);
       } else {
-        // Not accepted -> let player keep trying while clock runs!
-        if (!triedWrongGuesses.includes(clean)) {
-          triedWrongGuesses.push(clean);
-        }
-        gamePanel.classList.remove("shake");
-        void gamePanel.offsetWidth;
-        gamePanel.classList.add("shake");
-        playChiptune([[200, 0.09]]);
-
-        retryBanner.classList.remove("hidden");
-        retryMsgEl.textContent = `"${clean.toUpperCase()}" NOT ACCEPTED — TRY ANOTHER!`;
-        triedListEl.textContent = `TRIED: ${triedWrongGuesses.join(", ")}`;
-
-        guessInput.value = "";
-        guessInput.focus();
+        if (!tried.includes(clean)) tried.push(clean);
+        dockEl.classList.remove("shake");
+        void dockEl.offsetWidth;
+        dockEl.classList.add("shake");
+        beep([[210, 0.08]]);
+        retryEl.classList.remove("hidden");
+        retryEl.textContent = `Try again (${tried.join(", ")})`;
+        inputEl.value = "";
+        inputEl.focus();
       }
-    }
-
-    function showSummary() {
-      playChiptune([[523, 0.1], [659, 0.1], [784, 0.1], [1046, 0.3]]);
-      gamePanel.classList.add("hidden");
-      summaryPanel.classList.remove("hidden");
-      document.getElementById("final-depth").textContent = `${depthMeters}m`;
-
-      let rank = "SNORKELER";
-      if (depthMeters >= 4500) rank = "ONE IN A KRILLION";
-      else if (depthMeters >= 3000) rank = "TRENCH PIONEER";
-      else if (depthMeters >= 1800) rank = "DEEP SUBMERSIBLE";
-      else if (depthMeters >= 800) rank = "REEF DIVER";
-      document.getElementById("final-rank-title").textContent = `RANK: ${rank}`;
-
-      const list = document.getElementById("summary-list");
-      list.innerHTML = "";
-      diveHistory.forEach((item, i) => {
-        const li = document.createElement("li");
-        li.innerHTML = `<span>R${i + 1}: ${item.guess} [${item.tierLabel}]</span><strong style="color: var(--gold);">+${item.meters}m</strong>`;
-        list.appendChild(li);
-      });
-    }
-
-    function resetGame(newMode) {
-      if (newMode) mode = newMode;
-      modeDiveBtn.classList.toggle("active", mode === "dive");
-      modeEndlessBtn.classList.toggle("active", mode === "endless");
-
-      round = 1;
-      depthMeters = 0;
-      diveHistory = [];
-      usedIndices.clear();
-      depthValEl.textContent = "0m";
-      updateDepthZone();
-
-      summaryPanel.classList.add("hidden");
-      gamePanel.classList.remove("hidden");
-      startRound();
-    }
-
-    async function initCSVGame() {
-      try {
-        const res = await fetch(CSV_URL);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const csvText = await res.text();
-        const records = parseCSV(csvText);
-        const parsedPrompts = buildPromptsFromCSVRecords(records);
-
-        if (parsedPrompts.length > 0) {
-          promptPool = parsedPrompts;
-          poolCountEl.textContent = `${promptPool.length} PROMPTS + BONUS ANSWERS`;
-        } else {
-          poolCountEl.textContent = `${promptPool.length} BACKUP PROMPTS`;
-        }
-      } catch (err) {
-        poolCountEl.textContent = `${promptPool.length} BACKUP PROMPTS (OFFLINE/BLOCKED)`;
-      }
-      startRound();
-    }
-
-    answerForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      handleAttempt(guessInput.value);
     });
 
     nextBtn.addEventListener("click", () => {
-      if (mode === "dive" && round >= MAX_DIVE_ROUNDS) {
-        showSummary();
+      if (mode === "dive" && round >= MAX_ROUNDS) {
+        clearInterval(timerId);
+        document.getElementById("summary-depth").textContent = `Total Depth: ${depthMeters}m`;
+        const rows = document.getElementById("summary-rows");
+        rows.innerHTML = "";
+        history.forEach((h, i) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<span>R${i + 1}: ${h.guess}</span><strong>+${h.meters}m</strong>`;
+          rows.appendChild(li);
+        });
+        summaryModal.classList.remove("hidden");
       } else {
         round += 1;
         startRound();
       }
     });
 
-    modeDiveBtn.addEventListener("click", () => resetGame("dive"));
-    modeEndlessBtn.addEventListener("click", () => resetGame("endless"));
-    document.getElementById("play-again-btn").addEventListener("click", () => resetGame(mode));
+    function reset(newMode) {
+      if (newMode) mode = newMode;
+      document.getElementById("mode-dive").classList.toggle("active", mode === "dive");
+      document.getElementById("mode-endless").classList.toggle("active", mode === "endless");
+      summaryModal.classList.add("hidden");
+      round = 1;
+      depthMeters = 0;
+      visualDepthPx = 0;
+      targetDepthPx = 0;
+      history = [];
+      usedIdx.clear();
+      depthEl.textContent = "0m";
+      startRound();
+    }
 
-    soundToggleBtn.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? "SFX:ON" : "SFX:OFF";
-    });
+    document.getElementById("mode-dive").addEventListener("click", () => reset("dive"));
+    document.getElementById("mode-endless").addEventListener("click", () => reset("endless"));
+    document.getElementById("restart-btn").addEventListener("click", () => reset(mode));
 
-    toggleTimerBtn.addEventListener("click", () => {
-      timerEnabled = !timerEnabled;
-      toggleTimerBtn.textContent = timerEnabled ? "PAUSE TIMER" : "ENABLE 25S TIMER";
-      if (!timerEnabled) {
-        clearInterval(timerInterval);
-        timerValEl.textContent = "INF";
-        timerBarEl.style.width = "100%";
-        timerBarEl.classList.remove("low");
-      } else if (!roundLocked) {
-        timerInterval = setInterval(() => {
+    document.getElementById("timer-toggle").addEventListener("click", (e) => {
+      timerOn = !timerOn;
+      e.target.textContent = timerOn ? "TIMER:ON" : "TIMER:OFF";
+      if (!timerOn) {
+        clearInterval(timerId);
+        timerEl.textContent = "OFF";
+        clockPill.classList.remove("danger");
+      } else if (!locked) {
+        timerId = setInterval(() => {
           timeLeft -= 1;
-          updateTimerUI();
-          if (timeLeft <= 5 && timeLeft > 0) {
-            playChiptune([[880, 0.06]]);
-          }
-          if (timeLeft <= 0) {
-            lockRoundWithMatch(null, true);
-          }
+          updateClock();
+          if (timeLeft <= 5 && timeLeft > 0) beep([[880, 0.05]]);
+          if (timeLeft <= 0) lockRound(null, true);
         }, 1000);
       }
     });
 
-    initCSVGame();
+    document.getElementById("sfx-toggle").addEventListener("click", (e) => {
+      sfxOn = !sfxOn;
+      e.target.textContent = sfxOn ? "SFX:ON" : "SFX:OFF";
+    });
+
+    (async function boot() {
+      try {
+        const res = await fetch(CSV_URL);
+        if (res.ok) {
+          const parsed = buildPrompts(parseCSV(await res.text()));
+          if (parsed.length > 0) pool = parsed;
+        }
+      } catch (err) {}
+      startRound();
+    })();
   </script>
 </body>
 </html>
