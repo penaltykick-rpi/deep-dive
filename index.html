@@ -3,23 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEEP DIVE // 8-Bit Krillion</title>
+  <title>DEEP DIVE // Krillion Arcade</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-top: #0c4a6e;
-      --bg-bottom: #020617;
       --panel-bg: #082032;
       --panel-border: #38bdf8;
       --panel-shadow: #010a12;
       --accent: #38bdf8;
-      --accent-hover: #7dd3fc;
       --gold: #facc15;
       --mint: #4ade80;
       --coral: #f87171;
       --purple: #c084fc;
+      --orange: #fb923c;
     }
 
     * {
@@ -41,7 +39,6 @@
       overflow-x: hidden;
     }
 
-    /* Fullscreen Animated Pixel Ocean Canvas */
     #ocean-canvas {
       position: fixed;
       inset: 0;
@@ -51,7 +48,6 @@
       pointer-events: none;
     }
 
-    /* Subtle CRT Scanline Overlay */
     .scanlines {
       position: fixed;
       inset: 0;
@@ -70,35 +66,27 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: #e0f2fe;
       text-shadow: 3px 3px 0px #020617;
-      letter-spacing: 1px;
     }
 
-    /* Pixel Box Styling (Hard 4px borders + offset shadow) */
     .pixel-box {
-      background: rgba(8, 32, 50, 0.92);
+      background: rgba(8, 32, 50, 0.93);
       border: 4px solid var(--panel-border);
       box-shadow:
         0 0 0 4px var(--panel-shadow),
@@ -108,16 +96,16 @@
 
     .mode-pills {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .pixel-btn {
-      padding: 10px 12px;
+      padding: 9px 10px;
       border: 3px solid #7dd3fc;
       background: #0c4a6e;
       color: #e0f2fe;
-      font-size: 0.65rem;
+      font-size: 0.58rem;
       cursor: pointer;
       box-shadow: 3px 3px 0px #020617;
       transition: transform 0.05s steps(2);
@@ -144,15 +132,16 @@
       cursor: not-allowed;
     }
 
-    /* Submarine Sprite Viewer Strip */
     .sub-stage {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(2, 6, 23, 0.65);
+      gap: 12px;
+      background: rgba(2, 6, 23, 0.72);
       border: 3px solid #1e3a8a;
       padding: 10px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     #sub-canvas {
@@ -165,22 +154,21 @@
     }
 
     .zone-title {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--gold);
       margin-bottom: 6px;
     }
 
     .zone-sub {
-      font-size: 0.58rem;
+      font-size: 0.52rem;
       color: #94a3b8;
     }
 
-    /* HUD */
     .hud {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .stat-box {
@@ -192,24 +180,23 @@
 
     .stat-label {
       display: block;
-      font-size: 0.52rem;
+      font-size: 0.5rem;
       color: #7dd3fc;
       margin-bottom: 6px;
     }
 
     .stat-val {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #fff;
     }
 
-    /* Segmented Pixel Timer Bar */
     .timer-bar-wrap {
       width: 100%;
       height: 16px;
       background: #04121e;
       border: 3px solid #38bdf8;
       padding: 2px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .timer-bar {
@@ -235,28 +222,41 @@
       );
     }
 
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
     .category-tag {
       display: inline-block;
-      font-size: 0.58rem;
+      font-size: 0.54rem;
       color: var(--gold);
       background: #04121e;
       border: 2px solid var(--gold);
       padding: 5px 8px;
-      margin-bottom: 12px;
+    }
+
+    .accepted-tag {
+      font-size: 0.52rem;
+      color: #7dd3fc;
     }
 
     #prompt-text {
-      margin: 0 0 12px;
-      font-size: 0.95rem;
-      line-height: 1.6;
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      line-height: 1.65;
       color: #ffffff;
       text-shadow: 2px 2px 0px #020617;
     }
 
     .sub-hint {
-      margin: 0 0 16px;
-      font-size: 0.6rem;
-      line-height: 1.6;
+      margin: 0 0 14px;
+      font-size: 0.56rem;
+      line-height: 1.65;
       color: #bae6fd;
     }
 
@@ -273,7 +273,7 @@
       border: 3px solid #38bdf8;
       background: #020617;
       color: #fff;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       outline: none;
     }
 
@@ -286,7 +286,7 @@
       border: 3px solid #fef08a;
       background: var(--gold);
       color: #020617;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       cursor: pointer;
       box-shadow: 4px 4px 0px #020617;
     }
@@ -305,9 +305,8 @@
       cursor: not-allowed;
     }
 
-    /* Result Reveal Box */
     .result-card {
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 14px;
       background: #04121e;
       border: 3px solid #38bdf8;
@@ -315,7 +314,7 @@
     }
 
     @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
+      from { transform: scale(0.94); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
@@ -334,39 +333,50 @@
     .tier-badge {
       display: inline-block;
       padding: 5px 8px;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       margin-bottom: 10px;
       border: 2px solid currentColor;
     }
 
-    .tier-krillion { color: var(--gold); background: rgba(250, 204, 21, 0.15); }
-    .tier-abyssal { color: var(--purple); background: rgba(192, 132, 252, 0.15); }
-    .tier-deep { color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
-    .tier-reef { color: var(--mint); background: rgba(74, 222, 128, 0.15); }
-    .tier-miss { color: var(--coral); background: rgba(248, 113, 113, 0.15); }
+    .t-100 { color: var(--gold); background: rgba(250, 204, 21, 0.16); }
+    .t-85 { color: var(--purple); background: rgba(192, 132, 252, 0.16); }
+    .t-60 { color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
+    .t-30 { color: var(--mint); background: rgba(74, 222, 128, 0.16); }
+    .t-15 { color: var(--orange); background: rgba(251, 146, 60, 0.16); }
+    .t-10 { color: #cbd5e1; background: rgba(148, 163, 184, 0.16); }
+    .t-0 { color: var(--coral); background: rgba(248, 113, 113, 0.16); }
 
     #result-main {
-      font-size: 0.7rem;
-      line-height: 1.6;
+      font-size: 0.66rem;
+      line-height: 1.65;
     }
 
-    .rarest-reveal {
+    .tier-legend {
       margin-top: 12px;
       padding-top: 10px;
       border-top: 2px dashed #1e3a8a;
-      font-size: 0.58rem;
-      line-height: 1.6;
+      font-size: 0.5rem;
+      line-height: 1.8;
       color: #94a3b8;
+    }
+
+    .tier-chip {
+      display: inline-block;
+      margin: 2px 6px 2px 0;
+      padding: 2px 6px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #e2e8f0;
     }
 
     .next-btn {
       width: 100%;
       margin-top: 14px;
-      padding: 14px;
+      padding: 13px;
       background: #0284c7;
       border: 3px solid #7dd3fc;
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       cursor: pointer;
       box-shadow: 4px 4px 0px #020617;
     }
@@ -375,11 +385,10 @@
       background: #0369a1;
     }
 
-    /* Summary Screen */
     .summary-list {
       list-style: none;
       padding: 0;
-      margin: 16px 0;
+      margin: 14px 0;
     }
 
     .summary-list li {
@@ -390,16 +399,17 @@
       background: #04121e;
       border: 2px solid #1e3a8a;
       margin-bottom: 8px;
-      font-size: 0.62rem;
-      line-height: 1.5;
+      font-size: 0.56rem;
+      line-height: 1.55;
     }
 
     .controls-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 16px;
-      font-size: 0.55rem;
+      margin-top: 14px;
+      font-size: 0.5rem;
+      line-height: 1.5;
       color: #94a3b8;
       flex-wrap: wrap;
       gap: 8px;
@@ -411,7 +421,7 @@
       color: #7dd3fc;
       cursor: pointer;
       text-decoration: underline;
-      font-size: 0.55rem;
+      font-size: 0.5rem;
       padding: 0;
     }
 
@@ -419,15 +429,15 @@
       display: none !important;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 560px) {
       .hud { grid-template-columns: repeat(2, 1fr); }
-      .brand h1 { font-size: 1rem; }
-      #prompt-text { font-size: 0.8rem; }
+      .brand h1 { font-size: 0.95rem; }
+      #prompt-text { font-size: 0.78rem; }
+      .zone-readout { text-align: left; }
     }
   </style>
 </head>
 <body>
-  <!-- Animated Pixel Ocean Background -->
   <canvas id="ocean-canvas"></canvas>
   <div class="scanlines"></div>
 
@@ -443,14 +453,12 @@
       </div>
     </header>
 
-    <!-- MAIN GAME BOX -->
     <main id="game-panel" class="pixel-box">
-      <!-- Animated Pixel Submarine HUD -->
       <div class="sub-stage">
         <canvas id="sub-canvas" width="48" height="24"></canvas>
         <div class="zone-readout">
           <div id="zone-name" class="zone-title">SUNLIGHT ZONE</div>
-          <div id="zone-desc" class="zone-sub">0m - 999m // REEF WATERS</div>
+          <div id="zone-desc" class="zone-sub">0m - 999m // 10m PER POINT</div>
         </div>
       </div>
 
@@ -468,7 +476,7 @@
           <span id="best-val" class="stat-val">0m</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">OXYGEN</span>
+          <span class="stat-label">CLOCK</span>
           <span id="timer-val" class="stat-val">25s</span>
         </div>
       </div>
@@ -477,42 +485,47 @@
         <div id="timer-bar" class="timer-bar"></div>
       </div>
 
-      <span id="category-tag" class="category-tag">SONAR BOOTING...</span>
-      <h2 id="prompt-text">Scanning ocean depths...</h2>
-      <p class="sub-hint">Guess a rare valid answer to dive deeper (10m per rarity pt).</p>
+      <div class="meta-row">
+        <span id="category-tag" class="category-tag">LOADING CSV...</span>
+        <span id="accepted-count-tag" class="accepted-tag"></span>
+      </div>
+
+      <h2 id="prompt-text">Reading krillion_answers.csv...</h2>
+      <p class="sub-hint">
+        Tiers: Plankton (10) · Too Clever (15) · Schooler (30) · Rare (60) · Deep cut (85) · One in a Krillion (100).
+      </p>
 
       <form id="answer-form">
-        <input id="guess-input" type="text" placeholder="TYPE ANSWER..." autocomplete="off" required />
+        <input id="guess-input" type="text" placeholder="TYPE YOUR ANSWER..." autocomplete="off" required />
         <button id="submit-btn" class="dive-submit-btn" type="submit">DIVE!</button>
       </form>
 
       <div id="result-card" class="result-card hidden">
         <span id="tier-badge" class="tier-badge">TIER</span>
         <div id="result-main"></div>
-        <div id="rarest-reveal" class="rarest-reveal"></div>
+        <div id="tier-legend" class="tier-legend"></div>
       </div>
 
       <button id="next-btn" class="next-btn hidden" type="button">DESCEND NEXT ROUND &gt;&gt;</button>
 
       <div class="controls-footer">
-        <span id="pool-count">CONNECTING TO REPO...</span>
-        <button id="toggle-timer-btn" class="link-btn" type="button">PAUSE OXYGEN TIMER</button>
+        <span id="pool-count">CONNECTING TO CSV...</span>
+        <button id="toggle-timer-btn" class="link-btn" type="button">PAUSE TIMER</button>
       </div>
     </main>
 
-    <!-- 7-ROUND SUMMARY BOX -->
     <section id="summary-panel" class="pixel-box hidden">
-      <span class="category-tag">MISSION COMPLETE</span>
-      <h2 id="final-rank-title" style="font-size: 1rem; color: var(--gold); margin: 8px 0;">ABYSSAL EXPLORER</h2>
-      <p class="sub-hint">FINAL DEPTH: <strong id="final-depth" style="color: #fff;">0m</strong></p>
+      <span class="category-tag">DIVE COMPLETE</span>
+      <h2 id="final-rank-title" style="font-size: 0.95rem; color: var(--gold); margin: 8px 0;">RANK</h2>
+      <p class="sub-hint">TOTAL DEPTH: <strong id="final-depth" style="color: #fff;">0m</strong></p>
       <ul id="summary-list" class="summary-list"></ul>
-      <button id="play-again-btn" class="dive-submit-btn" style="width: 100%;" type="button">PLAY AGAIN</button>
+      <button id="play-again-btn" class="dive-submit-btn" style="width: 100%;" type="button">NEW DIVE</button>
     </section>
   </div>
 
   <script>
     // ==========================================================
-    // 1. PIXEL OCEAN BACKGROUND & SUBMARINE SPRITE ENGINE
+    // 1. PIXEL OCEAN & SUBMARINE SPRITE ENGINE
     // ==========================================================
     const oceanCanvas = document.getElementById("ocean-canvas");
     const oCtx = oceanCanvas.getContext("2d");
@@ -525,7 +538,6 @@
     let tick = 0;
 
     function resizeOcean() {
-      // Render at low pixel resolution and scale up via CSS for authentic chunky pixels
       const scale = 4;
       oceanCanvas.width = Math.ceil(window.innerWidth / scale);
       oceanCanvas.height = Math.ceil(window.innerHeight / scale);
@@ -535,7 +547,6 @@
     window.addEventListener("resize", resizeOcean);
     resizeOcean();
 
-    // Populate initial bubbles & pixel fish
     for (let i = 0; i < 36; i++) {
       bubbles.push({
         x: Math.random() * 400,
@@ -556,8 +567,6 @@
       });
     }
 
-    // 16x10 Pixel Art Yellow Submarine Matrix
-    // . = transparent, Y = yellow, O = orange shadow, C = cyan glass, W = white highlight, G = grey propeller
     const SUB_SPRITE = [
       "......GGGG......",
       ".....GGGGGG.....",
@@ -576,6 +585,8 @@
       G: "#94a3b8"
     };
 
+    let depthMeters = 0;
+
     function drawSubmarine() {
       sCtx.clearRect(0, 0, 48, 24);
       const bobY = Math.round(Math.sin(tick * 0.08) * 1.5);
@@ -583,12 +594,9 @@
       const offsetX = 16 + shakeX;
       const offsetY = 7 + bobY;
 
-      // Animated propeller blades
-      const propColor = tick % 6 < 3 ? "#e2e8f0" : "#475569";
-      sCtx.fillStyle = propColor;
+      sCtx.fillStyle = tick % 6 < 3 ? "#e2e8f0" : "#475569";
       sCtx.fillRect(offsetX - 2, offsetY + 3, 2, 4);
 
-      // Draw submarine body
       for (let r = 0; r < SUB_SPRITE.length; r++) {
         for (let c = 0; c < SUB_SPRITE[r].length; c++) {
           const ch = SUB_SPRITE[r][c];
@@ -599,7 +607,6 @@
         }
       }
 
-      // Sonar headlight beam
       sCtx.fillStyle = subBoostFrames > 0 ? "rgba(250, 204, 21, 0.35)" : "rgba(125, 211, 252, 0.22)";
       sCtx.fillRect(offsetX + 16, offsetY + 4, 8, 2);
       sCtx.fillRect(offsetX + 20, offsetY + 3, 10, 4);
@@ -611,13 +618,10 @@
       const x = Math.floor(f.x);
       const y = Math.floor(f.y + Math.sin(tick * 0.06 + f.x * 0.1) * 1.5);
       oCtx.fillStyle = f.color;
-      // Body
       oCtx.fillRect(x, y, 4, 2);
-      // Tail
       const tailOffset = f.dir === 1 ? -1 : 4;
       const tailWag = tick % 10 < 5 ? 0 : 1;
       oCtx.fillRect(x + tailOffset, y - tailWag, 1, 3);
-      // Eye
       oCtx.fillStyle = "#020617";
       oCtx.fillRect(f.dir === 1 ? x + 3 : x, y, 1, 1);
     }
@@ -627,7 +631,6 @@
       const w = oceanCanvas.width;
       const h = oceanCanvas.height;
 
-      // Dynamic Ocean Gradient based on current depthMeters
       const grad = oCtx.createLinearGradient(0, 0, 0, h);
       if (depthMeters < 1000) {
         grad.addColorStop(0, "#0369a1");
@@ -642,7 +645,6 @@
       oCtx.fillStyle = grad;
       oCtx.fillRect(0, 0, w, h);
 
-      // Pixel Sunbeams near top (fade out as you dive deeper)
       if (depthMeters < 2500) {
         oCtx.fillStyle = "rgba(125, 211, 252, 0.06)";
         for (let i = 0; i < 5; i++) {
@@ -651,7 +653,6 @@
         }
       }
 
-      // Update & Draw Fish
       for (const f of fishes) {
         f.x += f.speed * f.dir;
         if (f.x > w + 10) f.x = -10;
@@ -659,7 +660,6 @@
         drawPixelFish(f);
       }
 
-      // Update & Draw Rising Pixel Bubbles
       const speedMult = subBoostFrames > 0 ? 4.5 : 1;
       oCtx.fillStyle = "rgba(186, 230, 253, 0.45)";
       for (const b of bubbles) {
@@ -679,35 +679,177 @@
     animateOcean();
 
     // ==========================================================
-    // 2. KRILLION DATASET LOADER & GAME LOGIC
+    // 2. PROPER RFC-4180 CSV PARSER FOR krillion_answers.csv
+    // Columns: dive_number,date,prompt_number,prompt,
+    // accepted_answers,tier,points,answer
     // ==========================================================
-    const DATASET_URL =
-      "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_dives.json";
+    const CSV_URL =
+      "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_answers.csv";
 
-    const PROMPT_BANK = [
+    const FALLBACK_PROMPTS = [
       {
-        category: "BACKUP // ASTRONOMY",
+        diveNumber: "0",
+        date: "BACKUP",
+        promptNumber: 1,
         prompt: "Name a planet in our solar system",
-        answers: { earth: 10, mars: 15, jupiter: 25, saturn: 30, venus: 45, mercury: 60, neptune: 75, uranus: 85 }
+        acceptedAnswers: 8,
+        answers: {
+          earth: { points: 10, tier: "Plankton" },
+          mars: { points: 15, tier: "Too Clever" },
+          jupiter: { points: 30, tier: "Schooler" },
+          venus: { points: 60, tier: "Rare" },
+          neptune: { points: 85, tier: "Deep cut" },
+          uranus: { points: 100, tier: "One in a Krillion" }
+        }
       },
       {
-        category: "BACKUP // CHEMISTRY",
+        diveNumber: "0",
+        date: "BACKUP",
+        promptNumber: 2,
         prompt: "Name a noble gas on the periodic table",
-        answers: { helium: 15, neon: 25, argon: 50, krypton: 70, xenon: 85, radon: 95, oganesson: 100 }
-      },
-      {
-        category: "BACKUP // GEOGRAPHY",
-        prompt: "Name an ocean on Earth",
-        answers: { pacific: 15, atlantic: 20, indian: 45, arctic: 70, southern: 90 }
+        acceptedAnswers: 7,
+        answers: {
+          helium: { points: 15, tier: "Too Clever" },
+          neon: { points: 30, tier: "Schooler" },
+          argon: { points: 60, tier: "Rare" },
+          xenon: { points: 85, tier: "Deep cut" },
+          oganesson: { points: 100, tier: "One in a Krillion" }
+        }
       }
     ];
 
-    let mode = "dive";
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      // Strip UTF-8 BOM if present
+      const cleanText = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else if (ch === "\r") {
+            // ignore CR; handle CRLF cleanly
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+      const records = [];
+
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        if (cols.length === 1 && cols[0].trim() === "") continue;
+        const obj = {};
+        for (let c = 0; c < headers.length; c++) {
+          obj[headers[c]] = (cols[c] ?? "").trim();
+        }
+        records.push(obj);
+      }
+
+      return records;
+    }
+
+    function normalizeAnswer(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/['’]/g, "")
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function buildPromptsFromCSVRecords(records) {
+      const promptMap = new Map();
+
+      for (const rec of records) {
+        const diveNum = rec.dive_number || "";
+        const date = rec.date || "";
+        const promptNum = Number(rec.prompt_number) || 1;
+        const promptText = rec.prompt || "";
+        const acceptedTotal = Number(rec.accepted_answers) || 0;
+        const tierName = rec.tier || "Plankton";
+        const pts = Number(rec.points) || 0;
+        const rawAns = rec.answer || "";
+
+        if (!promptText || !rawAns || pts <= 0) continue;
+
+        const key = `${diveNum}__${promptNum}__${promptText}`;
+        if (!promptMap.has(key)) {
+          promptMap.set(key, {
+            diveNumber: diveNum,
+            date,
+            promptNumber: promptNum,
+            prompt: promptText,
+            acceptedAnswers: acceptedTotal,
+            answers: {}
+          });
+        }
+
+        const entry = promptMap.get(key);
+        if (acceptedTotal > entry.acceptedAnswers) {
+          entry.acceptedAnswers = acceptedTotal;
+        }
+
+        const normAns = normalizeAnswer(rawAns);
+        if (normAns) {
+          const existing = entry.answers[normAns];
+          if (!existing || pts > existing.points) {
+            entry.answers[normAns] = {
+              points: pts,
+              tier: tierName,
+              displayAnswer: rawAns
+            };
+          }
+        }
+      }
+
+      return Array.from(promptMap.values()).filter(
+        (p) => Object.keys(p.answers).length > 0
+      );
+    }
+
+    // ==========================================================
+    // 3. GAME STATE & KRILLION RULES
+    // ==========================================================
+    let promptPool = [...FALLBACK_PROMPTS];
+    let mode = "dive"; // "dive" (7 random rounds) or "endless"
     let timerEnabled = true;
     let soundEnabled = true;
     let round = 1;
     const MAX_DIVE_ROUNDS = 7;
-    let depthMeters = 0;
     let bestDepth = Number(localStorage.getItem("deep_dive_best_m") || 0);
     let timeLeft = 25;
     let timerInterval = null;
@@ -726,6 +868,7 @@
     const timerValEl = document.getElementById("timer-val");
     const timerBarEl = document.getElementById("timer-bar");
     const categoryTagEl = document.getElementById("category-tag");
+    const acceptedCountTagEl = document.getElementById("accepted-count-tag");
     const promptTextEl = document.getElementById("prompt-text");
     const answerForm = document.getElementById("answer-form");
     const guessInput = document.getElementById("guess-input");
@@ -733,7 +876,7 @@
     const resultCard = document.getElementById("result-card");
     const tierBadge = document.getElementById("tier-badge");
     const resultMain = document.getElementById("result-main");
-    const rarestReveal = document.getElementById("rarest-reveal");
+    const tierLegend = document.getElementById("tier-legend");
     const nextBtn = document.getElementById("next-btn");
     const toggleTimerBtn = document.getElementById("toggle-timer-btn");
     const poolCountEl = document.getElementById("pool-count");
@@ -742,7 +885,6 @@
 
     bestValEl.textContent = `${bestDepth}m`;
 
-    // 8-Bit Square-Wave Chiptune Sound Effects
     function playChiptune(notes) {
       if (!soundEnabled) return;
       try {
@@ -796,71 +938,49 @@
       }, 25);
     }
 
-    function convertDatasetToPrompts(divesData) {
-      const loaded = [];
-      if (!Array.isArray(divesData)) return loaded;
-      for (const dive of divesData) {
-        if (!Array.isArray(dive.prompts)) continue;
-        for (const item of dive.prompts) {
-          if (!item.q || !Array.isArray(item.tiers)) continue;
-          const answersMap = {};
-          for (const tier of item.tiers) {
-            const pts = Number(tier.points) || 0;
-            if (Array.isArray(tier.picks)) {
-              for (const pick of tier.picks) {
-                const key = String(pick).trim().toLowerCase();
-                if (key && (!answersMap[key] || pts > answersMap[key])) {
-                  answersMap[key] = pts;
-                }
-              }
-            }
-          }
-          if (Object.keys(answersMap).length > 0) {
-            loaded.push({
-              category: dive.date ? `DIVE #${dive.n || ""} // ${dive.date}` : "KRILLION ARCHIVE",
-              prompt: item.q,
-              answers: answersMap
-            });
+    function lookupAnswer(answersObj, rawGuess) {
+      const clean = normalizeAnswer(rawGuess);
+      if (!clean) return null;
+
+      if (answersObj[clean]) {
+        return answersObj[clean];
+      }
+
+      // Check word-by-word match for multi-word answers (e.g., "mcqueen" -> "lightning mcqueen")
+      const guessTokens = clean.split(" ").filter(Boolean);
+      if (guessTokens.length > 0) {
+        let best = null;
+        for (const [ansKey, info] of Object.entries(answersObj)) {
+          const ansTokens = ansKey.split(" ");
+          const allMatched = guessTokens.every((tok) => ansTokens.includes(tok));
+          if (allMatched && (!best || info.points > best.points)) {
+            best = info;
           }
         }
+        if (best) return best;
       }
-      return loaded;
+
+      return null;
     }
 
-    async function initPromptBank() {
-      try {
-        const res = await fetch(DATASET_URL);
-        if (!res.ok) throw new Error("Network error");
-        const json = await res.json();
-        const externalPrompts = convertDatasetToPrompts(json);
-        if (externalPrompts.length > 0) {
-          PROMPT_BANK.splice(0, PROMPT_BANK.length, ...externalPrompts);
-          poolCountEl.textContent = `${PROMPT_BANK.length} REPO QUESTIONS LOADED`;
-        } else {
-          poolCountEl.textContent = `${PROMPT_BANK.length} BACKUP QUESTIONS`;
-        }
-      } catch (err) {
-        poolCountEl.textContent = `${PROMPT_BANK.length} BACKUP QUESTIONS (OFFLINE)`;
-      }
-      startRound();
-    }
-
-    function getTierInfo(pts) {
-      if (pts >= 90) return { label: "★ ONE IN A KRILLION! ★", cls: "tier-krillion" };
-      if (pts >= 65) return { label: "ABYSSAL FIND", cls: "tier-abyssal" };
-      if (pts >= 35) return { label: "DEEP WATER", cls: "tier-deep" };
-      if (pts > 0) return { label: "CORAL REEF", cls: "tier-reef" };
-      return { label: "SURFACE MISS", cls: "tier-miss" };
+    function getTierClass(pts) {
+      if (pts >= 100) return "t-100";
+      if (pts >= 85) return "t-85";
+      if (pts >= 60) return "t-60";
+      if (pts >= 30) return "t-30";
+      if (pts >= 15) return "t-15";
+      if (pts >= 10) return "t-10";
+      return "t-0";
     }
 
     function pickNextPrompt() {
-      if (usedIndices.size >= PROMPT_BANK.length) usedIndices.clear();
+      if (usedIndices.size >= promptPool.length) usedIndices.clear();
       let idx;
       do {
-        idx = Math.floor(Math.random() * PROMPT_BANK.length);
+        idx = Math.floor(Math.random() * promptPool.length);
       } while (usedIndices.has(idx));
       usedIndices.add(idx);
-      return PROMPT_BANK[idx];
+      return promptPool[idx];
     }
 
     function startRound() {
@@ -868,7 +988,12 @@
       currentPrompt = pickNextPrompt();
 
       roundValEl.textContent = mode === "dive" ? `${round}/${MAX_DIVE_ROUNDS}` : `${round}`;
-      categoryTagEl.textContent = currentPrompt.category;
+      categoryTagEl.textContent = currentPrompt.date
+        ? `DIVE #${currentPrompt.diveNumber} // ${currentPrompt.date} // Q${currentPrompt.promptNumber}`
+        : "KRILLION CSV";
+      acceptedCountTagEl.textContent = currentPrompt.acceptedAnswers > 0
+        ? `${currentPrompt.acceptedAnswers} ACCEPTED ON SHEET`
+        : "";
       promptTextEl.textContent = currentPrompt.prompt;
 
       guessInput.value = "";
@@ -912,8 +1037,9 @@
       guessInput.disabled = true;
       submitBtn.disabled = true;
 
-      const clean = rawInput.trim().toLowerCase();
-      const pts = currentPrompt.answers[clean] || 0;
+      const clean = normalizeAnswer(rawInput);
+      const match = lookupAnswer(currentPrompt.answers, clean);
+      const pts = match ? match.points : 0;
       const meters = pts * 10;
       const oldDepth = depthMeters;
       depthMeters += meters;
@@ -927,44 +1053,58 @@
         localStorage.setItem("deep_dive_best_m", String(bestDepth));
       }
 
-      const tier = getTierInfo(pts);
-      tierBadge.textContent = tier.label;
-      tierBadge.className = `tier-badge ${tier.cls}`;
+      tierBadge.className = `tier-badge ${getTierClass(pts)}`;
 
-      if (pts > 0) {
-        subBoostFrames = 45; // Trigger submarine turbo bubbles!
+      if (match && pts > 0) {
+        subBoostFrames = 45;
         if (pts >= 85) {
           playChiptune([[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.22]]);
         } else {
           playChiptune([[440, 0.09], [660, 0.16]]);
         }
-        resultMain.innerHTML = `"${clean.toUpperCase()}" = <strong>${pts} PTS</strong> (+${meters}m)`;
+        tierBadge.textContent = `${match.tier.toUpperCase()} (${pts} PTS)`;
+        resultMain.innerHTML = `"${match.displayAnswer.toUpperCase()}" -> <strong>+${meters}m</strong> DIVE!`;
       } else {
-        // Trigger pixel screen shake on miss
         gamePanel.classList.remove("shake");
         void gamePanel.offsetWidth;
         gamePanel.classList.add("shake");
         playChiptune([[220, 0.12], [146, 0.22]]);
+        tierBadge.textContent = "NO MATCH (0 PTS)";
         resultMain.innerHTML = clean
-          ? `"${clean.toUpperCase()}" NOT IN DATASET (+0m)`
-          : `OXYGEN DEPLETED! (+0m)`;
+          ? `"${clean.toUpperCase()}" NOT FOUND IN SAMPLED CSV PICKS (+0m)`
+          : `TIME EXPIRED (+0m)`;
       }
 
-      const sorted = Object.entries(currentPrompt.answers).sort((a, b) => b[1] - a[1]);
-      const topRare = sorted.slice(0, 3).map(([ans, p]) => `${ans.toUpperCase()} (${p})`).join(" | ");
-      rarestReveal.textContent = `RAREST PICKS: ${topRare}`;
+      // Group sample answers by tier from highest points to lowest
+      const byTier = new Map();
+      for (const info of Object.values(currentPrompt.answers)) {
+        const key = `${info.points}__${info.tier}`;
+        if (!byTier.has(key)) {
+          byTier.set(key, { points: info.points, tier: info.tier, items: [] });
+        }
+        byTier.get(key).items.push(info.displayAnswer);
+      }
+
+      const sortedTiers = Array.from(byTier.values()).sort((a, b) => b.points - a.points);
+      tierLegend.innerHTML = sortedTiers
+        .map(
+          (t) =>
+            `<span class="tier-chip">[${t.tier} ${t.points}pt] ${t.items.slice(0, 4).join(", ")}</span>`
+        )
+        .join("");
 
       resultCard.classList.remove("hidden");
       nextBtn.classList.remove("hidden");
 
       if (mode === "dive" && round >= MAX_DIVE_ROUNDS) {
-        nextBtn.textContent = "VIEW DIVE LOG >>";
+        nextBtn.textContent = "VIEW DIVE REPORT >>";
       } else {
         nextBtn.textContent = "DESCEND NEXT ROUND >>";
       }
 
       diveHistory.push({
         guess: clean ? clean.toUpperCase() : "(TIMEOUT)",
+        tierLabel: match ? `${match.tier} (${pts}pt)` : "Miss",
         meters
       });
     }
@@ -986,7 +1126,7 @@
       list.innerHTML = "";
       diveHistory.forEach((item, i) => {
         const li = document.createElement("li");
-        li.innerHTML = `<span>R${i + 1}: ${item.guess}</span><strong style="color: var(--gold);">+${item.meters}m</strong>`;
+        li.innerHTML = `<span>R${i + 1}: ${item.guess} [${item.tierLabel}]</span><strong style="color: var(--gold);">+${item.meters}m</strong>`;
         list.appendChild(li);
       });
     }
@@ -1005,6 +1145,26 @@
 
       summaryPanel.classList.add("hidden");
       gamePanel.classList.remove("hidden");
+      startRound();
+    }
+
+    async function initCSVGame() {
+      try {
+        const res = await fetch(CSV_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        const records = parseCSV(csvText);
+        const parsedPrompts = buildPromptsFromCSVRecords(records);
+
+        if (parsedPrompts.length > 0) {
+          promptPool = parsedPrompts;
+          poolCountEl.textContent = `${promptPool.length} PROMPTS FROM KRILLION_ANSWERS.CSV`;
+        } else {
+          poolCountEl.textContent = `${promptPool.length} BACKUP PROMPTS (EMPTY CSV)`;
+        }
+      } catch (err) {
+        poolCountEl.textContent = `${promptPool.length} BACKUP PROMPTS (OFFLINE/BLOCKED)`;
+      }
       startRound();
     }
 
@@ -1033,7 +1193,7 @@
 
     toggleTimerBtn.addEventListener("click", () => {
       timerEnabled = !timerEnabled;
-      toggleTimerBtn.textContent = timerEnabled ? "PAUSE OXYGEN TIMER" : "ENABLE 25S TIMER";
+      toggleTimerBtn.textContent = timerEnabled ? "PAUSE TIMER" : "ENABLE 25S TIMER";
       if (!timerEnabled) {
         clearInterval(timerInterval);
         timerValEl.textContent = "INF";
@@ -1044,7 +1204,7 @@
       }
     });
 
-    initPromptBank();
+    initCSVGame();
   </script>
 </body>
 </html>
