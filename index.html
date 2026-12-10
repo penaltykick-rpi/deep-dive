@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEEP DIVE // Pixel Ocean</title>
+  <title>DEEP DIVE // Trench Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cyan: #38bdf8;
-      --teal: #2dd4bf;
-      --mint: #4ade80;
-      --coral: #fb7185;
-      --purple: #c084fc;
-      --indigo: #818cf8;
-      --dark-bg: #020617;
-      --dark-panel: rgba(4, 14, 28, 0.94);
+      --blue: #3b82f6;
+      --blue-bright: #60a5fa;
+      --blue-deep: #1d4ed8;
+      --red: #ef4444;
+      --red-bright: #f87171;
+      --crimson: #b91c1c;
+      --violet: #a855f7;
+      --dark-bg: #030712;
+      --dark-panel: rgba(6, 14, 32, 0.94);
     }
 
     * {
@@ -32,7 +33,7 @@
       height: 100%;
       overflow: hidden;
       background: var(--dark-bg);
-      color: #e2e8f0;
+      color: #f1f5f9;
     }
 
     #dive-canvas {
@@ -67,17 +68,17 @@
     }
 
     .hud-pill {
-      background: rgba(2, 9, 19, 0.9);
-      border: 3px solid #1e3a5f;
-      border-radius: 10px;
-      box-shadow: 0 4px 0 #010409;
+      background: rgba(6, 14, 34, 0.92);
+      border: 3px solid var(--blue);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #02050c;
       padding: 8px 11px;
-      font-size: 0.6rem;
-      color: #bae6fd;
+      font-size: 0.58rem;
+      color: #dbeafe;
     }
 
     .hud-pill strong {
-      color: var(--teal);
+      color: var(--red-bright);
     }
 
     .ctrl-strip {
@@ -87,30 +88,30 @@
     }
 
     .px-btn {
-      background: rgba(5, 19, 36, 0.92);
-      border: 3px solid #1e3a5f;
-      border-radius: 10px;
-      box-shadow: 0 4px 0 #010409;
+      background: rgba(9, 20, 48, 0.94);
+      border: 3px solid var(--blue-deep);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #02050c;
       color: #cbd5e1;
       padding: 8px 10px;
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       cursor: pointer;
     }
 
     .px-btn:hover:not(:disabled) {
-      border-color: var(--cyan);
+      border-color: var(--blue-bright);
       color: #fff;
     }
 
     .px-btn:active:not(:disabled) {
       transform: translateY(2px);
-      box-shadow: 0 2px 0 #010409;
+      box-shadow: 0 2px 0 #02050c;
     }
 
     .px-btn.active {
-      background: #0f766e;
-      border-color: var(--teal);
-      color: #f0fdfa;
+      background: var(--crimson);
+      border-color: var(--red-bright);
+      color: #fff;
     }
 
     .round-dock {
@@ -122,11 +123,11 @@
       width: calc(100% - 28px);
       max-width: 720px;
       background: var(--dark-panel);
-      border: 4px solid #1e3a5f;
-      border-radius: 16px;
+      border: 4px solid var(--blue);
+      border-radius: 18px;
       box-shadow:
-        0 8px 0 #010409,
-        0 18px 40px rgba(0, 0, 0, 0.75);
+        0 8px 0 #02050c,
+        0 18px 42px rgba(0, 0, 0, 0.8);
       padding: 16px 18px;
     }
 
@@ -143,10 +144,10 @@
 
     .prompt-line {
       margin: 0 0 12px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.6;
       color: #f8fafc;
-      text-shadow: 2px 2px 0 #010409;
+      text-shadow: 2px 2px 0 #02050c;
     }
 
     .guess-row {
@@ -155,62 +156,80 @@
       gap: 10px;
     }
 
-    .inline-timer {
+    /* Revolving Radial Timer */
+    .revolving-timer {
+      position: relative;
       flex-shrink: 0;
-      min-width: 68px;
-      text-align: center;
-      padding: 11px 10px;
-      border: 3px solid #1e3a5f;
-      border-radius: 10px;
-      background: #020913;
-      color: var(--cyan);
-      font-size: 0.66rem;
-      box-shadow: 0 3px 0 #010409;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue-bright) 360deg, rgba(30, 58, 138, 0.35) 0deg);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 0 #02050c;
     }
 
-    .inline-timer.warning {
-      border-color: var(--coral);
-      background: rgba(136, 19, 55, 0.45);
-      color: #fda4af;
-      animation: pulseWarn 0.45s steps(2) infinite;
+    .revolving-timer::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: #050d21;
+      border: 2px solid rgba(96, 165, 250, 0.4);
     }
 
-    @keyframes pulseWarn {
+    .revolving-timer span {
+      position: relative;
+      z-index: 1;
+      font-size: 0.56rem;
+      color: #eff6ff;
+    }
+
+    .revolving-timer.warning {
+      box-shadow: 0 4px 0 #02050c, 0 0 18px rgba(239, 68, 68, 0.75);
+      animation: revPulse 0.4s steps(2) infinite;
+    }
+
+    .revolving-timer.warning span {
+      color: var(--red-bright);
+    }
+
+    @keyframes revPulse {
       0% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      50% { transform: scale(1.08); }
       100% { transform: scale(1); }
     }
 
     input[type="text"] {
       flex: 1;
       min-width: 0;
-      padding: 11px 12px;
-      border: 3px solid #1e3a5f;
-      border-radius: 10px;
-      background: #01060e;
+      padding: 12px;
+      border: 3px solid var(--blue-deep);
+      border-radius: 12px;
+      background: #020713;
       color: #f8fafc;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       outline: none;
     }
 
     input[type="text"]:focus {
-      border-color: var(--teal);
+      border-color: var(--red-bright);
     }
 
     .go-btn {
       flex-shrink: 0;
-      padding: 11px 16px;
-      border: 3px solid var(--teal);
-      border-radius: 10px;
-      background: #0d9488;
-      color: #f0fdfa;
-      font-size: 0.68rem;
+      padding: 12px 16px;
+      border: 3px solid var(--red-bright);
+      border-radius: 12px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 0.66rem;
       cursor: pointer;
-      box-shadow: 0 3px 0 #010409;
+      box-shadow: 0 4px 0 #02050c;
     }
 
     .go-btn:hover:not(:disabled) {
-      background: #14b8a6;
+      background: var(--red);
     }
 
     .go-btn:disabled {
@@ -220,12 +239,12 @@
 
     .retry-note {
       margin-top: 10px;
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       line-height: 1.5;
-      color: #fda4af;
+      color: #fca5a5;
     }
 
-    /* Lock-In Pop-Up Overlay */
+    /* Lock-In Pop-Up */
     .popup-backdrop {
       position: fixed;
       inset: 0;
@@ -233,18 +252,18 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(1, 5, 12, 0.68);
+      background: rgba(2, 5, 14, 0.72);
     }
 
     .lock-popup {
       width: 100%;
       max-width: 460px;
-      background: #030d1a;
-      border: 4px solid var(--cyan);
-      border-radius: 18px;
+      background: #050e24;
+      border: 4px solid var(--red);
+      border-radius: 20px;
       box-shadow:
-        0 10px 0 #010409,
-        0 24px 60px rgba(0, 0, 0, 0.85);
+        0 10px 0 #02050c,
+        0 24px 60px rgba(0, 0, 0, 0.88);
       padding: 22px 20px;
       text-align: center;
       animation: popupIn 0.18s steps(3);
@@ -258,51 +277,52 @@
     .popup-tag {
       display: inline-block;
       padding: 5px 10px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 2px solid currentColor;
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       margin-bottom: 12px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.9);
     }
 
     .popup-answer {
       margin: 0 0 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.5;
       color: #f8fafc;
     }
 
     .popup-gain {
       margin: 0 0 18px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       line-height: 1.6;
-      color: var(--teal);
+      color: var(--blue-bright);
     }
 
-    .tier-100 { color: var(--teal); }
-    .tier-85 { color: var(--purple); }
-    .tier-60 { color: var(--cyan); }
-    .tier-30 { color: var(--mint); }
-    .tier-15 { color: var(--indigo); }
-    .tier-10 { color: #cbd5e1; }
-    .tier-0 { color: var(--coral); }
+    .tier-100 { color: var(--red-bright); }
+    .tier-85 { color: var(--violet); }
+    .tier-60 { color: var(--blue-bright); }
+    .tier-30 { color: #93c5fd; }
+    .tier-15 { color: #fda4af; }
+    .tier-10 { color: #e2e8f0; }
+    .tier-0 { color: var(--red); }
 
     .next-round-btn {
       width: 100%;
       padding: 12px 14px;
-      border: 3px solid var(--cyan);
-      border-radius: 10px;
-      background: #0369a1;
-      color: #f0f9ff;
-      font-size: 0.66rem;
+      border: 3px solid var(--blue-bright);
+      border-radius: 12px;
+      background: var(--blue-deep);
+      color: #eff6ff;
+      font-size: 0.64rem;
       cursor: pointer;
-      box-shadow: 0 4px 0 #010409;
+      box-shadow: 0 4px 0 #02050c;
     }
 
     .next-round-btn:hover {
-      background: #0284c7;
+      background: var(--blue);
     }
 
+    /* Animated End-of-Dive Card List */
     .summary-modal {
       position: fixed;
       inset: 0;
@@ -310,50 +330,93 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(1, 5, 12, 0.78);
+      background: rgba(2, 5, 14, 0.82);
     }
 
     .summary-card {
       width: 100%;
-      max-width: 520px;
-      background: #030d1a;
-      border: 4px solid var(--teal);
-      border-radius: 18px;
-      box-shadow: 0 10px 0 #010409;
-      padding: 20px;
+      max-width: 560px;
+      background: #050d21;
+      border: 4px solid var(--blue);
+      border-radius: 20px;
+      box-shadow:
+        0 10px 0 #02050c,
+        0 0 36px rgba(59, 130, 246, 0.25);
+      padding: 22px 20px;
+      animation: popupIn 0.22s steps(3);
     }
 
     .summary-card h2 {
-      margin: 0 0 10px;
-      font-size: 0.88rem;
-      color: var(--teal);
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: var(--red-bright);
+      text-shadow: 2px 2px 0 #02050c;
     }
 
     .summary-card p {
       margin: 0 0 14px;
       font-size: 0.6rem;
       line-height: 1.6;
-      color: #cbd5e1;
+      color: #bfdbfe;
     }
 
     .summary-rows {
       list-style: none;
       padding: 0;
-      margin: 0 0 16px;
-      max-height: 240px;
+      margin: 0 0 18px;
+      max-height: 270px;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .summary-rows li {
+    .dive-log-item {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid #0f243d;
-      font-size: 0.54rem;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(29, 78, 216, 0.22), rgba(185, 28, 28, 0.16));
+      border: 2px solid rgba(96, 165, 250, 0.45);
+      font-size: 0.52rem;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateX(-14px);
+      animation: rowSlideIn 0.28s steps(4) forwards;
+      animation-delay: var(--delay, 0ms);
     }
 
-    .summary-rows li strong {
-      color: var(--teal);
+    .dive-log-item.miss-row {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: linear-gradient(90deg, rgba(153, 27, 27, 0.25), rgba(15, 23, 42, 0.6));
+    }
+
+    .dive-log-badge {
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: rgba(29, 78, 216, 0.45);
+      border: 1px solid var(--blue-bright);
+      color: #eff6ff;
+      white-space: nowrap;
+    }
+
+    .dive-log-item.miss-row .dive-log-badge {
+      background: rgba(185, 28, 28, 0.45);
+      border-color: var(--red-bright);
+      color: #fecaca;
+    }
+
+    @keyframes rowSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
 
     .hidden {
@@ -364,7 +427,7 @@
       .guess-row {
         flex-wrap: wrap;
       }
-      .inline-timer {
+      .revolving-timer {
         order: 2;
       }
       .go-btn {
@@ -396,18 +459,19 @@
   </div>
 
   <main id="round-dock" class="round-dock">
-    <h1 id="prompt-text" class="prompt-line">Loading dive...</h1>
+    <h1 id="prompt-text" class="prompt-line">Loading trench dive...</h1>
 
     <form id="guess-form" class="guess-row">
       <input id="guess-input" type="text" placeholder="Type answer (typos ok)..." autocomplete="off" required />
-      <div id="inline-timer" class="inline-timer">25s</div>
+      <div id="revolving-timer" class="revolving-timer">
+        <span id="timer-val">25s</span>
+      </div>
       <button id="guess-btn" class="go-btn" type="submit">TRY</button>
     </form>
 
     <div id="retry-note" class="retry-note hidden"></div>
   </main>
 
-  <!-- Lock-In Pop-Up Card -->
   <div id="popup-backdrop" class="popup-backdrop hidden">
     <div id="lock-popup" class="lock-popup">
       <div id="popup-tag" class="popup-tag">LOCKED IN</div>
@@ -419,7 +483,7 @@
 
   <section id="summary-modal" class="summary-modal hidden">
     <div class="summary-card">
-      <h2 id="summary-title">DIVE COMPLETE</h2>
+      <h2 id="summary-title">TRENCH LOG COMPLETE</h2>
       <p id="summary-depth">Reached 0m</p>
       <ul id="summary-rows" class="summary-rows"></ul>
       <button id="restart-btn" class="go-btn" style="width: 100%;" type="button">DIVE AGAIN</button>
@@ -428,7 +492,7 @@
 
   <script>
     // ==========================================================
-    // 1. REAL PIXEL DIVE WORLD (No yellow — cyan/teal/violet sub)
+    // 1. TRENCH + CORAL + ROCK STRUCTURE PIXEL WORLD
     // ==========================================================
     const canvas = document.getElementById("dive-canvas");
     const ctx = canvas.getContext("2d");
@@ -460,26 +524,27 @@
       speed: 0.25 + Math.random() * 0.45
     }));
 
-    const fishColors = ["#2dd4bf", "#38bdf8", "#c084fc", "#4ade80", "#818cf8"];
+    const fishColors = ["#ef4444", "#3b82f6", "#a855f7", "#60a5fa", "#f87171"];
     const fishes = Array.from({ length: 12 }, (_, i) => ({
       x: Math.random() * 400,
-      y: 20 + Math.random() * 240,
+      y: 25 + Math.random() * 210,
       dir: Math.random() > 0.5 ? 1 : -1,
       speed: 0.25 + Math.random() * 0.4,
       color: fishColors[i % fishColors.length]
     }));
 
+    // Red & Blue pixel submarine
     const SUB = [
-      "......GGGG......",
-      ".....GGGGGG.....",
-      "....CCCCCCCC....",
-      "..CCCCCCCCCCCC..",
-      "GGCCCCWWCCCCWWWW",
-      "GGCCCCWWCCCCWWWW",
-      "..TTTTTTTTTTTT..",
-      "....TTTTTTTT...."
+      "......BBBB......",
+      ".....BBBBBB.....",
+      "....RRRRRRRR....",
+      "..RRRRRRRRRRRR..",
+      "BBRRRRBBBRRBBBRR",
+      "BBRRRRBBBRRBBBRR",
+      "..DDDDDDDDDDDD..",
+      "....DDDDDDDD...."
     ];
-    const SUB_PAL = { C: "#38bdf8", T: "#0f766e", W: "#e0f2fe", G: "#64748b" };
+    const SUB_PAL = { R: "#ef4444", D: "#991b1b", B: "#60a5fa" };
 
     function drawSub(cx, cy) {
       const bob = Math.round(Math.sin(tick * 0.08) * 2);
@@ -487,7 +552,7 @@
       const x = Math.floor(cx - 8 + jitter);
       const y = Math.floor(cy - 4 + bob);
 
-      ctx.fillStyle = tick % 6 < 3 ? "#e2e8f0" : "#475569";
+      ctx.fillStyle = tick % 6 < 3 ? "#93c5fd" : "#1e3a8a";
       ctx.fillRect(x - 2, y + 3, 2, 3);
 
       for (let r = 0; r < SUB.length; r++) {
@@ -500,12 +565,83 @@
         }
       }
 
-      ctx.fillStyle = "rgba(45, 212, 191, 0.16)";
+      ctx.fillStyle = "rgba(96, 165, 250, 0.16)";
       for (let i = 1; i <= 14; i++) {
         ctx.fillRect(x + 16 + i, y + 4 - Math.floor(i / 5), 1, 2 + Math.floor(i / 4) * 2);
       }
 
       if (subShake > 0) subShake--;
+    }
+
+    function drawCoralCluster(baseX, baseY, styleIdx) {
+      const sway = Math.round(Math.sin(tick * 0.05 + baseX * 0.1) * 1);
+      if (styleIdx % 2 === 0) {
+        // Red branching coral
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(baseX, baseY - 6, 2, 6);
+        ctx.fillRect(baseX - 2, baseY - 9, 2, 4);
+        ctx.fillRect(baseX + 2, baseY - 10, 2, 5);
+        ctx.fillStyle = "#f87171";
+        ctx.fillRect(baseX - 2, baseY - 10, 2, 1);
+        ctx.fillRect(baseX + 2, baseY - 11, 2, 1);
+      } else {
+        // Blue tube/fan coral
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(baseX, baseY - 5, 2, 5);
+        ctx.fillRect(baseX + 3, baseY - 8, 2, 8);
+        ctx.fillRect(baseX + 6, baseY - 4, 2, 4);
+        ctx.fillStyle = "#60a5fa";
+        ctx.fillRect(baseX + sway, baseY - 6, 2, 1);
+        ctx.fillRect(baseX + 3 + sway, baseY - 9, 2, 1);
+      }
+    }
+
+    function drawTrenchWallsAndFloor() {
+      // Narrowing canyon/trench walls on left and right edges as you dive
+      const wallFactor = Math.min(1, 0.25 + depthMeters / 2200);
+      const maxWallW = Math.max(12, Math.floor(pxW * 0.24 * wallFactor));
+      const tileH = 24;
+      const scrollY = ((visualDepthPx % tileH) + tileH) % tileH;
+
+      for (let y = -tileH; y < pxH + tileH; y += tileH) {
+        const sy = Math.floor(y + scrollY);
+        const stepIn = Math.floor(Math.sin((y - visualDepthPx) * 0.03) * 4);
+        const leftW = Math.max(8, maxWallW + stepIn);
+        const rightW = Math.max(8, maxWallW - stepIn);
+
+        // Left rock structure
+        ctx.fillStyle = "#0b1528";
+        ctx.fillRect(0, sy, leftW, tileH);
+        ctx.fillStyle = "#172554";
+        ctx.fillRect(0, sy, leftW - 3, 6);
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(leftW - 3, sy + 2, 3, tileH - 4);
+
+        // Right rock structure
+        ctx.fillStyle = "#0b1528";
+        ctx.fillRect(pxW - rightW, sy, rightW, tileH);
+        ctx.fillStyle = "#172554";
+        ctx.fillRect(pxW - rightW + 3, sy, rightW - 3, 6);
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(pxW - rightW, sy + 2, 3, tileH - 4);
+
+        // Coral ledges along the trench walls
+        drawCoralCluster(leftW - 2, sy + 14, Math.abs(Math.floor((y - visualDepthPx) / tileH)));
+        drawCoralCluster(pxW - rightW - 4, sy + 20, Math.abs(Math.floor((y - visualDepthPx) / tileH)) + 1);
+      }
+
+      // Rocky seabed / trench floor near bottom of screen
+      const floorY = pxH - 18;
+      ctx.fillStyle = "#091122";
+      ctx.fillRect(0, floorY, pxW, 18);
+      ctx.fillStyle = "#1d4ed8";
+      for (let x = 0; x < pxW; x += 8) {
+        const hBump = ((x * 7) % 5);
+        ctx.fillRect(x, floorY - hBump, 6, 2 + hBump);
+      }
+      for (let x = 16; x < pxW - 16; x += 28) {
+        drawCoralCluster(x, floorY, Math.floor(x / 28));
+      }
     }
 
     function renderDive() {
@@ -518,38 +654,20 @@
         visualDepthPx = targetDepthPx;
       }
 
+      // Red & deep blue trench gradient
       const darkness = Math.min(1, depthMeters / 3500);
-      const topR = Math.round(2 * (1 - darkness) + 1 * darkness);
-      const topG = Math.round(68 * (1 - darkness) + 8 * darkness);
-      const topB = Math.round(115 * (1 - darkness) + 20 * darkness);
-      const botR = Math.round(4 * (1 - darkness) + 1 * darkness);
-      const botG = Math.round(24 * (1 - darkness) + 3 * darkness);
-      const botB = Math.round(44 * (1 - darkness) + 8 * darkness);
+      const topR = Math.round(12 * (1 - darkness) + 4 * darkness);
+      const topG = Math.round(28 * (1 - darkness) + 8 * darkness);
+      const topB = Math.round(78 * (1 - darkness) + 26 * darkness);
+      const botR = Math.round(22 * (1 - darkness) + 8 * darkness);
+      const botG = Math.round(8 * (1 - darkness) + 3 * darkness);
+      const botB = Math.round(28 * (1 - darkness) + 14 * darkness);
 
       const grad = ctx.createLinearGradient(0, 0, 0, pxH);
       grad.addColorStop(0, `rgb(${topR},${topG},${topB})`);
       grad.addColorStop(1, `rgb(${botR},${botG},${botB})`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, pxW, pxH);
-
-      const surfaceScreenY = Math.floor(24 - visualDepthPx);
-      if (surfaceScreenY > -10 && surfaceScreenY < pxH) {
-        ctx.fillStyle = "#2dd4bf";
-        for (let x = 0; x < pxW; x += 4) {
-          const wy = surfaceScreenY + Math.round(Math.sin((x + tick * 1.4) * 0.08) * 1.5);
-          ctx.fillRect(x, wy, 4, 3);
-        }
-        ctx.fillStyle = "rgba(153, 246, 228, 0.22)";
-        ctx.fillRect(0, surfaceScreenY - 2, pxW, 2);
-      }
-
-      const lineSpacing = 45;
-      const scrollOffset = ((visualDepthPx % lineSpacing) + lineSpacing) % lineSpacing;
-      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
-      for (let y = -scrollOffset; y < pxH; y += lineSpacing) {
-        ctx.fillRect(8, Math.floor(y), 6, 1);
-        ctx.fillRect(pxW - 14, Math.floor(y), 6, 1);
-      }
 
       for (const f of fishes) {
         f.x += f.speed * f.dir;
@@ -565,7 +683,7 @@
       }
 
       const divingFast = Math.abs(delta) > 0.5;
-      ctx.fillStyle = "rgba(125, 211, 252, 0.42)";
+      ctx.fillStyle = "rgba(147, 197, 253, 0.42)";
       for (const b of bubbles) {
         b.y -= b.speed * (divingFast ? 2.5 : 1);
         if (b.y < -4) {
@@ -575,8 +693,10 @@
         ctx.fillRect(Math.floor(b.x), Math.floor(b.y), b.size, b.size);
       }
 
+      drawTrenchWallsAndFloor();
+
       const subX = Math.floor(pxW * 0.5);
-      const subY = Math.floor(Math.max(48, Math.min(pxH * 0.42, 70 + Math.sin(tick * 0.03) * 6)));
+      const subY = Math.floor(Math.max(48, Math.min(pxH * 0.4, 68 + Math.sin(tick * 0.03) * 6)));
       drawSub(subX, subY);
 
       requestAnimationFrame(renderDive);
@@ -752,7 +872,7 @@
     }
 
     // ==========================================================
-    // 3. ROUND GAMEPLAY + LOCK-IN POP-UP
+    // 3. ROUND GAMEPLAY + REVOLVING TIMER + ANIMATED LOG
     // ==========================================================
     let pool = [...BACKUP_PROMPTS];
     let mode = "dive";
@@ -760,8 +880,9 @@
     let sfxOn = true;
     let round = 1;
     const MAX_ROUNDS = 7;
+    const ROUND_SECONDS = 25;
     let bestDepth = Number(localStorage.getItem("deep_dive_best_m") || 0);
-    let timeLeft = 25;
+    let timeLeft = ROUND_SECONDS;
     let timerId = null;
     let locked = false;
     let activePrompt = null;
@@ -772,7 +893,8 @@
     const depthEl = document.getElementById("depth-val");
     const roundEl = document.getElementById("round-val");
     const bestEl = document.getElementById("best-val");
-    const inlineTimerEl = document.getElementById("inline-timer");
+    const revolvingTimerEl = document.getElementById("revolving-timer");
+    const timerValEl = document.getElementById("timer-val");
     const dockEl = document.getElementById("round-dock");
     const promptEl = document.getElementById("prompt-text");
     const formEl = document.getElementById("guess-form");
@@ -868,12 +990,22 @@
 
     function updateClock() {
       if (!timerOn) {
-        inlineTimerEl.textContent = "OFF";
-        inlineTimerEl.classList.remove("warning");
+        timerValEl.textContent = "∞";
+        revolvingTimerEl.style.background =
+          "conic-gradient(var(--blue-bright) 360deg, rgba(30, 58, 138, 0.35) 0deg)";
+        revolvingTimerEl.classList.remove("warning");
         return;
       }
-      inlineTimerEl.textContent = timeLeft <= 5 ? `!${timeLeft}s!` : `${timeLeft}s`;
-      inlineTimerEl.classList.toggle("warning", timeLeft <= 5 && !locked);
+
+      const ratio = Math.max(0, timeLeft / ROUND_SECONDS);
+      const deg = Math.round(ratio * 360);
+      const isWarn = timeLeft <= 5 && !locked;
+      const ringColor = isWarn ? "var(--red-bright)" : "var(--blue-bright)";
+
+      timerValEl.textContent = `${timeLeft}s`;
+      revolvingTimerEl.style.background =
+        `conic-gradient(${ringColor} ${deg}deg, rgba(30, 58, 138, 0.35) ${deg}deg)`;
+      revolvingTimerEl.classList.toggle("warning", isWarn);
     }
 
     function startTimerLoop() {
@@ -912,7 +1044,7 @@
       popupBackdrop.classList.add("hidden");
       inputEl.focus();
 
-      timeLeft = 25;
+      timeLeft = ROUND_SECONDS;
       startTimerLoop();
     }
 
@@ -920,7 +1052,7 @@
       if (locked) return;
       locked = true;
       clearInterval(timerId);
-      inlineTimerEl.classList.remove("warning");
+      revolvingTimerEl.classList.remove("warning");
 
       inputEl.disabled = true;
       guessBtn.disabled = true;
@@ -956,7 +1088,12 @@
       nextBtn.textContent = (mode === "dive" && round >= MAX_ROUNDS) ? "SEE SUMMARY >>" : "NEXT ROUND >>";
       popupBackdrop.classList.remove("hidden");
       nextBtn.focus();
-      history.push({ guess: hit ? hit.label.toUpperCase() : "—", meters });
+      history.push({
+        guess: hit ? hit.label.toUpperCase() : "MISS",
+        tier: hit ? hit.tier.toUpperCase() : "0 PTS",
+        meters,
+        isHit: Boolean(hit && pts > 0)
+      });
     }
 
     formEl.addEventListener("submit", (e) => {
@@ -981,19 +1118,29 @@
       }
     });
 
+    function openAnimatedSummary() {
+      clearInterval(timerId);
+      beep([[392, 0.09], [523, 0.09], [659, 0.09], [784, 0.2]]);
+      document.getElementById("summary-depth").textContent = `TRENCH DEPTH: ${depthMeters}m`;
+      const rows = document.getElementById("summary-rows");
+      rows.innerHTML = "";
+      history.forEach((h, i) => {
+        const li = document.createElement("li");
+        li.className = `dive-log-item${h.isHit ? "" : " miss-row"}`;
+        li.style.setProperty("--delay", `${i * 75}ms`);
+        li.innerHTML = `
+          <span>R${i + 1}: ${h.guess} <small style="color:#93c5fd;">[${h.tier}]</small></span>
+          <span class="dive-log-badge">+${h.meters}m</span>
+        `;
+        rows.appendChild(li);
+      });
+      summaryModal.classList.remove("hidden");
+    }
+
     nextBtn.addEventListener("click", () => {
       popupBackdrop.classList.add("hidden");
       if (mode === "dive" && round >= MAX_ROUNDS) {
-        clearInterval(timerId);
-        document.getElementById("summary-depth").textContent = `Total Depth: ${depthMeters}m`;
-        const rows = document.getElementById("summary-rows");
-        rows.innerHTML = "";
-        history.forEach((h, i) => {
-          const li = document.createElement("li");
-          li.innerHTML = `<span>R${i + 1}: ${h.guess}</span><strong>+${h.meters}m</strong>`;
-          rows.appendChild(li);
-        });
-        summaryModal.classList.remove("hidden");
+        openAnimatedSummary();
       } else {
         round += 1;
         startRound();
