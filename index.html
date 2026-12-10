@@ -9,12 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --gold: #facc15;
-      --mint: #4ade80;
-      --coral: #f87171;
-      --purple: #c084fc;
-      --orange: #fb923c;
       --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --mint: #4ade80;
+      --coral: #fb7185;
+      --purple: #c084fc;
+      --indigo: #818cf8;
+      --dark-bg: #020617;
+      --dark-panel: rgba(4, 14, 28, 0.94);
     }
 
     * {
@@ -29,8 +31,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #020617;
-      color: #f8fafc;
+      background: var(--dark-bg);
+      color: #e2e8f0;
     }
 
     #dive-canvas {
@@ -65,16 +67,17 @@
     }
 
     .hud-pill {
-      background: rgba(2, 12, 24, 0.85);
-      border: 3px solid #38bdf8;
-      box-shadow: 3px 3px 0 #01070f;
-      padding: 8px 10px;
-      font-size: 0.62rem;
-      color: #e0f2fe;
+      background: rgba(2, 9, 19, 0.9);
+      border: 3px solid #1e3a5f;
+      border-radius: 10px;
+      box-shadow: 0 4px 0 #010409;
+      padding: 8px 11px;
+      font-size: 0.6rem;
+      color: #bae6fd;
     }
 
     .hud-pill strong {
-      color: var(--gold);
+      color: var(--teal);
     }
 
     .ctrl-strip {
@@ -84,29 +87,30 @@
     }
 
     .px-btn {
-      background: rgba(8, 32, 54, 0.9);
-      border: 3px solid #7dd3fc;
-      box-shadow: 3px 3px 0 #01070f;
-      color: #e0f2fe;
+      background: rgba(5, 19, 36, 0.92);
+      border: 3px solid #1e3a5f;
+      border-radius: 10px;
+      box-shadow: 0 4px 0 #010409;
+      color: #cbd5e1;
       padding: 8px 10px;
       font-size: 0.54rem;
       cursor: pointer;
     }
 
     .px-btn:hover:not(:disabled) {
-      background: #0284c7;
+      border-color: var(--cyan);
       color: #fff;
     }
 
     .px-btn:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 #01070f;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #010409;
     }
 
     .px-btn.active {
-      background: var(--gold);
-      border-color: #fef08a;
-      color: #020617;
+      background: #0f766e;
+      border-color: var(--teal);
+      color: #f0fdfa;
     }
 
     .round-dock {
@@ -117,11 +121,12 @@
       z-index: 3;
       width: calc(100% - 28px);
       max-width: 720px;
-      background: rgba(4, 18, 34, 0.92);
-      border: 4px solid #38bdf8;
+      background: var(--dark-panel);
+      border: 4px solid #1e3a5f;
+      border-radius: 16px;
       box-shadow:
-        0 0 0 3px #010811,
-        6px 6px 0 rgba(0, 0, 0, 0.65);
+        0 8px 0 #010409,
+        0 18px 40px rgba(0, 0, 0, 0.75);
       padding: 16px 18px;
     }
 
@@ -138,10 +143,10 @@
 
     .prompt-line {
       margin: 0 0 12px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       line-height: 1.6;
-      color: #ffffff;
-      text-shadow: 2px 2px 0 #010811;
+      color: #f8fafc;
+      text-shadow: 2px 2px 0 #010409;
     }
 
     .guess-row {
@@ -152,20 +157,21 @@
 
     .inline-timer {
       flex-shrink: 0;
-      min-width: 66px;
+      min-width: 68px;
       text-align: center;
       padding: 11px 10px;
-      border: 3px solid var(--cyan);
-      background: #020c18;
-      color: #e0f2fe;
-      font-size: 0.68rem;
-      box-shadow: 3px 3px 0 #010811;
+      border: 3px solid #1e3a5f;
+      border-radius: 10px;
+      background: #020913;
+      color: var(--cyan);
+      font-size: 0.66rem;
+      box-shadow: 0 3px 0 #010409;
     }
 
     .inline-timer.warning {
       border-color: var(--coral);
-      background: rgba(127, 29, 29, 0.55);
-      color: #fecaca;
+      background: rgba(136, 19, 55, 0.45);
+      color: #fda4af;
       animation: pulseWarn 0.45s steps(2) infinite;
     }
 
@@ -179,30 +185,32 @@
       flex: 1;
       min-width: 0;
       padding: 11px 12px;
-      border: 3px solid #38bdf8;
-      background: #010912;
-      color: #fff;
+      border: 3px solid #1e3a5f;
+      border-radius: 10px;
+      background: #01060e;
+      color: #f8fafc;
       font-size: 0.68rem;
       outline: none;
     }
 
     input[type="text"]:focus {
-      border-color: var(--gold);
+      border-color: var(--teal);
     }
 
     .go-btn {
       flex-shrink: 0;
       padding: 11px 16px;
-      border: 3px solid #fef08a;
-      background: var(--gold);
-      color: #020617;
+      border: 3px solid var(--teal);
+      border-radius: 10px;
+      background: #0d9488;
+      color: #f0fdfa;
       font-size: 0.68rem;
       cursor: pointer;
-      box-shadow: 3px 3px 0 #010811;
+      box-shadow: 0 3px 0 #010409;
     }
 
     .go-btn:hover:not(:disabled) {
-      background: #fde047;
+      background: #14b8a6;
     }
 
     .go-btn:disabled {
@@ -214,45 +222,85 @@
       margin-top: 10px;
       font-size: 0.54rem;
       line-height: 1.5;
-      color: #fca5a5;
+      color: #fda4af;
     }
 
-    .locked-box {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 2px solid rgba(56, 189, 248, 0.35);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+    /* Lock-In Pop-Up Overlay */
+    .popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(1, 5, 12, 0.68);
     }
 
-    .locked-text {
-      font-size: 0.6rem;
-      line-height: 1.55;
+    .lock-popup {
+      width: 100%;
+      max-width: 460px;
+      background: #030d1a;
+      border: 4px solid var(--cyan);
+      border-radius: 18px;
+      box-shadow:
+        0 10px 0 #010409,
+        0 24px 60px rgba(0, 0, 0, 0.85);
+      padding: 22px 20px;
+      text-align: center;
+      animation: popupIn 0.18s steps(3);
     }
 
-    .tier-100 { color: var(--gold); }
+    @keyframes popupIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup-tag {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 2px solid currentColor;
+      font-size: 0.56rem;
+      margin-bottom: 12px;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .popup-answer {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #f8fafc;
+    }
+
+    .popup-gain {
+      margin: 0 0 18px;
+      font-size: 0.68rem;
+      line-height: 1.6;
+      color: var(--teal);
+    }
+
+    .tier-100 { color: var(--teal); }
     .tier-85 { color: var(--purple); }
     .tier-60 { color: var(--cyan); }
     .tier-30 { color: var(--mint); }
-    .tier-15 { color: var(--orange); }
-    .tier-10 { color: #e2e8f0; }
+    .tier-15 { color: var(--indigo); }
+    .tier-10 { color: #cbd5e1; }
     .tier-0 { color: var(--coral); }
 
     .next-round-btn {
-      padding: 10px 14px;
-      border: 3px solid #7dd3fc;
-      background: #0284c7;
-      color: #fff;
-      font-size: 0.62rem;
+      width: 100%;
+      padding: 12px 14px;
+      border: 3px solid var(--cyan);
+      border-radius: 10px;
+      background: #0369a1;
+      color: #f0f9ff;
+      font-size: 0.66rem;
       cursor: pointer;
-      box-shadow: 3px 3px 0 #010811;
+      box-shadow: 0 4px 0 #010409;
     }
 
     .next-round-btn:hover {
-      background: #0369a1;
+      background: #0284c7;
     }
 
     .summary-modal {
@@ -262,28 +310,30 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(1, 5, 12, 0.78);
     }
 
     .summary-card {
       width: 100%;
       max-width: 520px;
-      background: #04121e;
-      border: 4px solid var(--gold);
-      box-shadow: 8px 8px 0 #01070f;
+      background: #030d1a;
+      border: 4px solid var(--teal);
+      border-radius: 18px;
+      box-shadow: 0 10px 0 #010409;
       padding: 20px;
     }
 
     .summary-card h2 {
       margin: 0 0 10px;
-      font-size: 0.9rem;
-      color: var(--gold);
+      font-size: 0.88rem;
+      color: var(--teal);
     }
 
     .summary-card p {
       margin: 0 0 14px;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       line-height: 1.6;
+      color: #cbd5e1;
     }
 
     .summary-rows {
@@ -298,8 +348,12 @@
       display: flex;
       justify-content: space-between;
       padding: 8px 0;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 1px solid #0f243d;
       font-size: 0.54rem;
+    }
+
+    .summary-rows li strong {
+      color: var(--teal);
     }
 
     .hidden {
@@ -351,12 +405,17 @@
     </form>
 
     <div id="retry-note" class="retry-note hidden"></div>
-
-    <div id="locked-box" class="locked-box hidden">
-      <div id="locked-text" class="locked-text"></div>
-      <button id="next-btn" class="next-round-btn" type="button">NEXT &gt;&gt;</button>
-    </div>
   </main>
+
+  <!-- Lock-In Pop-Up Card -->
+  <div id="popup-backdrop" class="popup-backdrop hidden">
+    <div id="lock-popup" class="lock-popup">
+      <div id="popup-tag" class="popup-tag">LOCKED IN</div>
+      <h2 id="popup-answer" class="popup-answer">—</h2>
+      <p id="popup-gain" class="popup-gain">+0m</p>
+      <button id="next-btn" class="next-round-btn" type="button">NEXT ROUND &gt;&gt;</button>
+    </div>
+  </div>
 
   <section id="summary-modal" class="summary-modal hidden">
     <div class="summary-card">
@@ -369,7 +428,7 @@
 
   <script>
     // ==========================================================
-    // 1. REAL PIXEL DIVE WORLD
+    // 1. REAL PIXEL DIVE WORLD (No yellow — cyan/teal/violet sub)
     // ==========================================================
     const canvas = document.getElementById("dive-canvas");
     const ctx = canvas.getContext("2d");
@@ -401,7 +460,7 @@
       speed: 0.25 + Math.random() * 0.45
     }));
 
-    const fishColors = ["#fb923c", "#facc15", "#38bdf8", "#c084fc", "#4ade80"];
+    const fishColors = ["#2dd4bf", "#38bdf8", "#c084fc", "#4ade80", "#818cf8"];
     const fishes = Array.from({ length: 12 }, (_, i) => ({
       x: Math.random() * 400,
       y: 20 + Math.random() * 240,
@@ -413,14 +472,14 @@
     const SUB = [
       "......GGGG......",
       ".....GGGGGG.....",
-      "....YYYYYYYY....",
-      "..YYYYYYYYYYYY..",
-      "GGYYYYCCYYCCYYYY",
-      "GGYYYYCCYYCCYYYY",
-      "..OOOOOOOOOOOO..",
-      "....OOOOOOOO...."
+      "....CCCCCCCC....",
+      "..CCCCCCCCCCCC..",
+      "GGCCCCWWCCCCWWWW",
+      "GGCCCCWWCCCCWWWW",
+      "..TTTTTTTTTTTT..",
+      "....TTTTTTTT...."
     ];
-    const SUB_PAL = { Y: "#facc15", O: "#ca8a04", C: "#7dd3fc", G: "#94a3b8" };
+    const SUB_PAL = { C: "#38bdf8", T: "#0f766e", W: "#e0f2fe", G: "#64748b" };
 
     function drawSub(cx, cy) {
       const bob = Math.round(Math.sin(tick * 0.08) * 2);
@@ -428,7 +487,7 @@
       const x = Math.floor(cx - 8 + jitter);
       const y = Math.floor(cy - 4 + bob);
 
-      ctx.fillStyle = tick % 6 < 3 ? "#f1f5f9" : "#475569";
+      ctx.fillStyle = tick % 6 < 3 ? "#e2e8f0" : "#475569";
       ctx.fillRect(x - 2, y + 3, 2, 3);
 
       for (let r = 0; r < SUB.length; r++) {
@@ -441,7 +500,7 @@
         }
       }
 
-      ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+      ctx.fillStyle = "rgba(45, 212, 191, 0.16)";
       for (let i = 1; i <= 14; i++) {
         ctx.fillRect(x + 16 + i, y + 4 - Math.floor(i / 5), 1, 2 + Math.floor(i / 4) * 2);
       }
@@ -460,12 +519,12 @@
       }
 
       const darkness = Math.min(1, depthMeters / 3500);
-      const topR = Math.round(3 * (1 - darkness) + 2 * darkness);
-      const topG = Math.round(105 * (1 - darkness) + 12 * darkness);
-      const topB = Math.round(161 * (1 - darkness) + 27 * darkness);
-      const botR = Math.round(8 * (1 - darkness) + 1 * darkness);
-      const botG = Math.round(47 * (1 - darkness) + 4 * darkness);
-      const botB = Math.round(73 * (1 - darkness) + 10 * darkness);
+      const topR = Math.round(2 * (1 - darkness) + 1 * darkness);
+      const topG = Math.round(68 * (1 - darkness) + 8 * darkness);
+      const topB = Math.round(115 * (1 - darkness) + 20 * darkness);
+      const botR = Math.round(4 * (1 - darkness) + 1 * darkness);
+      const botG = Math.round(24 * (1 - darkness) + 3 * darkness);
+      const botB = Math.round(44 * (1 - darkness) + 8 * darkness);
 
       const grad = ctx.createLinearGradient(0, 0, 0, pxH);
       grad.addColorStop(0, `rgb(${topR},${topG},${topB})`);
@@ -475,18 +534,18 @@
 
       const surfaceScreenY = Math.floor(24 - visualDepthPx);
       if (surfaceScreenY > -10 && surfaceScreenY < pxH) {
-        ctx.fillStyle = "#38bdf8";
+        ctx.fillStyle = "#2dd4bf";
         for (let x = 0; x < pxW; x += 4) {
           const wy = surfaceScreenY + Math.round(Math.sin((x + tick * 1.4) * 0.08) * 1.5);
           ctx.fillRect(x, wy, 4, 3);
         }
-        ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
+        ctx.fillStyle = "rgba(153, 246, 228, 0.22)";
         ctx.fillRect(0, surfaceScreenY - 2, pxW, 2);
       }
 
       const lineSpacing = 45;
       const scrollOffset = ((visualDepthPx % lineSpacing) + lineSpacing) % lineSpacing;
-      ctx.fillStyle = "rgba(125, 211, 252, 0.12)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
       for (let y = -scrollOffset; y < pxH; y += lineSpacing) {
         ctx.fillRect(8, Math.floor(y), 6, 1);
         ctx.fillRect(pxW - 14, Math.floor(y), 6, 1);
@@ -506,7 +565,7 @@
       }
 
       const divingFast = Math.abs(delta) > 0.5;
-      ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+      ctx.fillStyle = "rgba(125, 211, 252, 0.42)";
       for (const b of bubbles) {
         b.y -= b.speed * (divingFast ? 2.5 : 1);
         if (b.y < -4) {
@@ -693,7 +752,7 @@
     }
 
     // ==========================================================
-    // 3. ROUND GAMEPLAY
+    // 3. ROUND GAMEPLAY + LOCK-IN POP-UP
     // ==========================================================
     let pool = [...BACKUP_PROMPTS];
     let mode = "dive";
@@ -720,8 +779,10 @@
     const inputEl = document.getElementById("guess-input");
     const guessBtn = document.getElementById("guess-btn");
     const retryEl = document.getElementById("retry-note");
-    const lockedBox = document.getElementById("locked-box");
-    const lockedText = document.getElementById("locked-text");
+    const popupBackdrop = document.getElementById("popup-backdrop");
+    const popupTag = document.getElementById("popup-tag");
+    const popupAnswer = document.getElementById("popup-answer");
+    const popupGain = document.getElementById("popup-gain");
     const nextBtn = document.getElementById("next-btn");
     const summaryModal = document.getElementById("summary-modal");
 
@@ -752,10 +813,8 @@
       const clean = norm(rawGuess);
       if (!clean) return null;
 
-      // 1. Exact normalized match
       if (answers[clean]) return answers[clean];
 
-      // 2. Full-string typo match
       let bestFuzzy = null;
       let bestDist = Infinity;
 
@@ -771,7 +830,6 @@
       }
       if (bestFuzzy) return bestFuzzy;
 
-      // 3. Multi-word / partial name match with typo tolerance per word
       const gWords = clean.split(" ").filter(Boolean);
       if (gWords.length > 0) {
         let bestWordMatch = null;
@@ -851,7 +909,7 @@
       guessBtn.disabled = false;
       retryEl.classList.add("hidden");
       retryEl.textContent = "";
-      lockedBox.classList.add("hidden");
+      popupBackdrop.classList.add("hidden");
       inputEl.focus();
 
       timeLeft = 25;
@@ -879,17 +937,25 @@
         localStorage.setItem("deep_dive_best_m", String(bestDepth));
       }
 
+      const tCls = tierClass(pts);
+      popupTag.className = `popup-tag ${tCls}`;
+
       if (hit && pts > 0) {
         beep(pts >= 85 ? [[523, 0.08], [659, 0.08], [784, 0.08], [1046, 0.2]] : [[440, 0.08], [660, 0.14]]);
-        lockedText.innerHTML = `<span class="${tierClass(pts)}">${hit.tier.toUpperCase()} (${pts} PTS)</span> — <strong>${hit.label.toUpperCase()}</strong> (+${meters}m)`;
+        popupTag.textContent = `LOCKED IN // ${hit.tier.toUpperCase()}`;
+        popupAnswer.textContent = hit.label.toUpperCase();
+        popupGain.textContent = `${pts} PTS • +${meters}m DIVE`;
       } else {
         subShake = 18;
         beep([[200, 0.12], [140, 0.2]]);
-        lockedText.innerHTML = `<span class="tier-0">${timeout ? "5s RAN OUT!" : "NO HIT"} (+0m)</span>`;
+        popupTag.textContent = timeout ? "TIME EXPIRED" : "NO MATCH";
+        popupAnswer.textContent = "—";
+        popupGain.textContent = "+0m DIVE";
       }
 
-      lockedBox.classList.remove("hidden");
-      nextBtn.textContent = (mode === "dive" && round >= MAX_ROUNDS) ? "FINISH >>" : "NEXT >>";
+      nextBtn.textContent = (mode === "dive" && round >= MAX_ROUNDS) ? "SEE SUMMARY >>" : "NEXT ROUND >>";
+      popupBackdrop.classList.remove("hidden");
+      nextBtn.focus();
       history.push({ guess: hit ? hit.label.toUpperCase() : "—", meters });
     }
 
@@ -916,6 +982,7 @@
     });
 
     nextBtn.addEventListener("click", () => {
+      popupBackdrop.classList.add("hidden");
       if (mode === "dive" && round >= MAX_ROUNDS) {
         clearInterval(timerId);
         document.getElementById("summary-depth").textContent = `Total Depth: ${depthMeters}m`;
@@ -938,6 +1005,7 @@
       document.getElementById("mode-dive").classList.toggle("active", mode === "dive");
       document.getElementById("mode-endless").classList.toggle("active", mode === "endless");
       summaryModal.classList.add("hidden");
+      popupBackdrop.classList.add("hidden");
       round = 1;
       depthMeters = 0;
       visualDepthPx = 0;
@@ -975,3 +1043,5 @@
     })();
   </script>
 </body>
+</html>
+
