@@ -3,494 +3,610 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Krillion Dive — Open Dataset Edition</title>
+  <title>PLANKTONIC — The Daily Ocean Dive</title>
   <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #020617;
-      --panel-bg: rgba(10, 20, 40, 0.92);
-      --border-cyan: #38bdf8;
-      --shadow-blue: #0369a1;
-      --gold: #facc15;
-      --pink: #fb7185;
-      --mint: #34d399;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --panel-bg: rgba(4, 18, 36, 0.92);
+      --border-light: #7dd3fc;
+      --border-dark: #0c4a6e;
+      --accent-coral: #fb7185;
+      --accent-gold: #facc15;
+      --accent-mint: #34d399;
+      --text-main: #f0f9ff;
+      --pixel-font: 'Press Start 2P', monospace;
+      --body-font: 'Space Mono', monospace;
     }
-    * { box-sizing: border-box; font-family: 'Press Start 2P', monospace; user-select: none; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      image-rendering: pixelated;
+    }
+
     body {
-      margin: 0; background: var(--bg-dark); color: var(--text-main);
-      display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden;
+      font-family: var(--body-font);
+      color: var(--text-main);
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 35%, #082f49 70%, #020617 100%);
+      transition: background 1.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
     }
-    #oceanCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      image-rendering: pixelated; image-rendering: crisp-edges; z-index: 0;
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.08) 2px, transparent 2px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
     }
-    #app {
-      position: relative; z-index: 1; width: 100%; max-width: 500px;
-      padding: 16px; display: flex; flex-direction: column; gap: 14px;
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      padding: 16px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
-    .hud {
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(2, 6, 23, 0.78); border: 3px solid var(--border-cyan);
-      padding: 10px 12px; font-size: 11px; box-shadow: 0 4px 0 var(--shadow-blue);
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--panel-bg);
+      border: 4px solid var(--border-light);
+      box-shadow: 0 6px 0 var(--border-dark);
+      margin-bottom: 20px;
     }
-    .icon-btn {
-      background: #0f172a; border: 2px solid var(--border-cyan); color: var(--text-main);
-      padding: 6px 8px; font-size: 10px; cursor: pointer; width: auto; margin: 0;
+
+    .logo {
+      font-family: var(--pixel-font);
+      font-size: 16px;
+      color: var(--accent-coral);
+      text-shadow: 2px 2px 0 #000;
     }
-    .icon-btn:hover { background: #1e293b; }
-    .pixel-box {
-      background: var(--panel-bg); border: 4px solid var(--border-cyan);
-      box-shadow: 0 6px 0 var(--shadow-blue); padding: 20px; text-align: center;
+
+    .pixel-btn {
+      font-family: var(--pixel-font);
+      font-size: 10px;
+      padding: 10px 14px;
+      background: #0284c7;
+      color: #fff;
+      border: 3px solid #bae6fd;
+      box-shadow: 0 4px 0 #0c4a6e;
+      cursor: pointer;
+      text-transform: uppercase;
     }
-    .pixel-box.gold-border { border-color: var(--gold); box-shadow: 0 6px 0 #a16207; }
-    h1 { font-size: 20px; color: var(--gold); text-shadow: 3px 3px 0 #0369a1; margin: 0 0 12px 0; line-height: 1.4; }
-    h2 { font-size: 15px; margin: 0 0 12px 0; line-height: 1.4; }
-    p { font-size: 11px; line-height: 1.7; color: var(--text-muted); margin: 0 0 14px 0; }
-    #timer-wrap { width: 100%; height: 12px; background: #1e293b; border: 2px solid #475569; margin-bottom: 16px; overflow: hidden; }
-    #timer-fill { width: 100%; height: 100%; background: var(--gold); transition: width 0.1s linear, background-color 0.2s; }
-    #prompt-text {
-      font-size: 13px; line-height: 1.65; color: var(--text-main); min-height: 66px;
-      display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+
+    .pixel-btn:hover { background: #0369a1; }
+    .pixel-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0c4a6e; }
+
+    .pixel-btn.coral {
+      background: #e11d48;
+      border-color: #fda4af;
+      box-shadow: 0 4px 0 #881337;
     }
-    input, select, button {
-      width: 100%; padding: 13px 12px; font-size: 11px;
-      border: 3px solid var(--border-cyan); background: #0f172a; color: var(--text-main); outline: none;
+    .pixel-btn.coral:hover { background: #be123c; }
+    .ocean-stage {
+      background: rgba(2, 12, 27, 0.75);
+      border: 4px solid var(--border-light);
+      box-shadow: 0 6px 0 var(--border-dark);
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
-    input:focus, select:focus { border-color: var(--gold); }
-    button.primary-btn {
-      background: #0284c7; margin-top: 12px; cursor: pointer;
-      box-shadow: 0 4px 0 #0369a1; transition: transform 0.05s;
+
+    .sprite-box {
+      width: 96px;
+      height: 96px;
+      background: rgba(14, 165, 233, 0.15);
+      border: 3px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    button.primary-btn:hover { background: #0369a1; }
-    button.primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0369a1; }
-    button.gold-btn { background: #eab308; color: #020617; border-color: #fef08a; box-shadow: 0 4px 0 #a16207; }
-    button.gold-btn:hover { background: #facc15; }
-    #feedback-msg { min-height: 18px; margin-top: 10px; margin-bottom: 0; font-size: 10px; color: var(--pink); }
-    .tier-badge { display: inline-block; padding: 8px 12px; margin-bottom: 12px; font-size: 12px; border: 3px solid currentColor; }
-    .tier-list {
-      text-align: left; background: rgba(2, 6, 23, 0.7); border: 2px solid #334155;
-      padding: 10px; margin: 12px 0; max-height: 170px; overflow-y: auto; font-size: 9px; line-height: 1.7;
+
+    canvas#diverCanvas {
+      width: 80px;
+      height: 80px;
+      animation: bob 2.2s ease-in-out infinite;
     }
-    .tier-row { margin-bottom: 6px; border-bottom: 1px dashed #1e293b; padding-bottom: 4px; }
-    .summary-grid { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; text-align: left; font-size: 10px; }
-    .summary-item { display: flex; justify-content: space-between; background: rgba(15, 23, 42, 0.85); padding: 8px; border: 2px solid #1e293b; }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(-4px); }
+      50% { transform: translateY(4px); }
+    }
+
+    .depth-stats { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .depth-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .depth-label { font-family: var(--pixel-font); font-size: 10px; color: #7dd3fc; }
+    .depth-value { font-family: var(--pixel-font); font-size: 18px; color: var(--accent-gold); text-shadow: 2px 2px 0 #000; }
+
+    .depth-bar-wrap {
+      width: 100%;
+      height: 18px;
+      background: #0f172a;
+      border: 3px solid #38bdf8;
+      padding: 2px;
+    }
+
+    .depth-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(90deg, #34d399, #34d399 8px, #10b981 8px, #10b981 16px);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .zone-badge { font-size: 12px; color: #bae6fd; font-weight: 700; }
+
+    .card {
+      background: var(--panel-bg);
+      border: 4px solid var(--border-light);
+      box-shadow: 0 8px 0 var(--border-dark);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .title-hero {
+      font-family: var(--pixel-font);
+      font-size: 24px;
+      line-height: 1.5;
+      color: var(--accent-coral);
+      text-shadow: 3px 3px 0 #000;
+      margin-bottom: 12px;
+    }
+
+    .subtitle { font-size: 14px; color: #cbd5e1; margin-bottom: 24px; line-height: 1.6; }
+
+    .prompt-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-family: var(--pixel-font);
+      font-size: 11px;
+    }
+
+    .timer-box { color: var(--accent-gold); background: #1e293b; padding: 6px 10px; border: 2px solid var(--accent-gold); }
+    .timer-box.urgent { color: #fb7185; border-color: #fb7185; animation: pulse 0.5s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+    .category-tag {
+      display: inline-block;
+      font-family: var(--pixel-font);
+      font-size: 9px;
+      background: #0369a1;
+      color: #e0f2fe;
+      padding: 6px 10px;
+      border: 2px solid #7dd3fc;
+      margin-bottom: 14px;
+    }
+
+    .prompt-text { font-size: 20px; font-weight: 700; line-height: 1.45; margin-bottom: 22px; color: #fff; }
+    .input-group { display: flex; gap: 10px; margin-bottom: 12px; }
+
+    input[type="text"] {
+      flex: 1;
+      font-family: var(--body-font);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px;
+      background: #0f172a;
+      color: #fff;
+      border: 3px solid #38bdf8;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent-gold); }
+
+    .feedback-msg { min-height: 22px; font-size: 13px; color: #fda4af; font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      background: #06182c;
+      border: 4px solid var(--border-light);
+      box-shadow: 0 8px 0 #000;
+      max-width: 500px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-title { font-family: var(--pixel-font); font-size: 16px; color: var(--accent-gold); margin-bottom: 16px; line-height: 1.4; }
+
+    .tier-badge { display: inline-block; font-family: var(--pixel-font); font-size: 12px; padding: 8px 14px; margin: 10px 0; border: 3px solid #fff; }
+    .tier-0 { background: #334155; color: #cbd5e1; }
+    .tier-10 { background: #0284c7; color: #fff; }
+    .tier-30 { background: #0d9488; color: #fff; }
+    .tier-60 { background: #7c3aed; color: #fff; }
+    .tier-85 { background: #db2777; color: #fff; }
+    .tier-100 { background: #eab308; color: #000; border-color: #fef08a; }
+
+    .rules-list { text-align: left; font-size: 13px; line-height: 1.6; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .summary-list { text-align: left; margin: 16px 0; max-height: 260px; overflow-y: auto; border-top: 2px solid #1e293b; border-bottom: 2px solid #1e293b; padding: 10px 0; }
+    .summary-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px dashed #1e293b; font-size: 13px; }
     .hidden { display: none !important; }
-    .status-pill { font-size: 9px; color: var(--mint); margin-bottom: 12px; }
+
+    @media (max-width: 520px) {
+      .input-group { flex-direction: column; }
+      .title-hero { font-size: 18px; }
+      .prompt-text { font-size: 17px; }
+    }
   </style>
 </head>
 <body>
-  <canvas id="oceanCanvas" width="320" height="480"></canvas>
-  <div id="app">
-    <div class="hud">
-      <div id="depth-display">DEPTH: 0m</div>
-      <div id="round-display">READY</div>
-      <div><button id="mute-btn" class="icon-btn">SFX: ON</button></div>
+
+<div class="container">
+  <header>
+    <div class="logo">🦐 PLANKTONIC</div>
+    <button class="pixel-btn" onclick="openModal('rulesModal')">? Rules</button>
+  </header>
+
+  <div class="ocean-stage">
+    <div class="sprite-box">
+      <canvas id="diverCanvas" width="16" height="16"></canvas>
     </div>
-
-    <section id="start-screen" class="pixel-box">
-      <h1>KRILLION DIVE</h1>
-      <p>7 prompts. 25s each.<br>Obscure answers sink deeper!</p>
-      <div id="dataset-status" class="status-pill">Loading open dataset...</div>
-      <label for="dive-select" style="display:block; text-align:left; font-size:9px; margin-bottom:6px; color:#94a3b8;">
-        SELECT DIVE FROM DATASET:
-      </label>
-      <select id="dive-select"></select>
-      <button id="start-btn" class="primary-btn gold-btn">START DIVE</button>
-    </section>
-
-    <section id="game-screen" class="pixel-box hidden">
-      <div id="timer-wrap"><div id="timer-fill"></div></div>
-      <div id="prompt-text">Loading prompt...</div>
-      <form id="answer-form" autocomplete="off">
-        <input type="text" id="answer-input" placeholder="Type a rare valid answer..." />
-        <button type="submit" class="primary-btn">SUBMIT ANSWER</button>
-      </form>
-      <p id="feedback-msg"></p>
-    </section>
-
-    <section id="round-popup" class="pixel-box gold-border hidden">
-      <div id="result-badge" class="tier-badge">RARE</div>
-      <h2 id="result-answer">"PALAU"</h2>
-      <p id="result-points" style="color:#f8fafc;">+600m Depth (60 pts)</p>
-      <div id="tier-breakdown" class="tier-list"></div>
-      <button id="next-round-btn" class="primary-btn">NEXT PROMPT</button>
-    </section>
-
-    <section id="summary-screen" class="pixel-box gold-border hidden">
-      <h2>DIVE COMPLETE!</h2>
-      <p id="final-depth-text" style="font-size:14px; color:#facc15;">TOTAL DEPTH: 0m</p>
-      <div id="summary-list" class="summary-grid"></div>
-      <button id="share-btn" class="primary-btn gold-btn">COPY EMOJI RESULTS</button>
-      <button id="restart-btn" class="primary-btn">CHOOSE ANOTHER DIVE</button>
-    </section>
+    <div class="depth-stats">
+      <div class="depth-row">
+        <span class="depth-label">CURRENT DEPTH</span>
+        <span class="depth-value" id="depthDisplay">0m</span>
+      </div>
+      <div class="depth-bar-wrap">
+        <div class="depth-bar-fill" id="depthBar"></div>
+      </div>
+      <div class="depth-row">
+        <span class="zone-badge" id="zoneDisplay">🌊 Sunlight Zone (0m)</span>
+        <span class="depth-label">GOAL: 7,000m</span>
+      </div>
+    </div>
   </div>
-    <script>
-    const DATASET_URL = "https://githubusercontent.com";
 
-    const TIER_META = {
-      "One in a Krillion": { pts: 100, color: "#fb7185", emoji: "🦐" },
-      "Deep cut":          { pts: 85,  color: "#c084fc", emoji: "🔮" },
-      "Deep Cut":          { pts: 85,  color: "#c084fc", emoji: "🔮" },
-      "Rare":              { pts: 60,  color: "#38bdf8", emoji: "💎" },
-      "Schooler":          { pts: 30,  color: "#34d399", emoji: "🐟" },
-      "Too Clever":        { pts: 15,  color: "#facc15", emoji: "🧠" },
-      "Plankton":          { pts: 10,  color: "#94a3b8", emoji: "🦠" },
-      "Missed":            { pts: 0,   color: "#ef4444", emoji: "🫧" }
-    };
+  <div class="card" id="startScreen">
+    <h1 class="title-hero">THE DAILY DIVE</h1>
+    <p class="subtitle">
+      7 prompts. 25 seconds per prompt.<br>
+      Obvious answers keep you near the surface.<br>
+      Obscure answers sink you into the abyss!
+    </p>
+    <button class="pixel-btn coral" style="font-size: 13px; padding: 14px 24px;" onclick="startGame()">
+      ▼ BEGIN DESCENT
+    </button>
+  </div>
 
-    const FALLBACK_DIVES = [
-      {
-        n: 1,
-        date: "2026-07-16",
-        prompts: [
-          {
-            q: "Name a country whose flag contains a circle",
-            accepted: 24,
-            tiers: [
-              { name: "One in a Krillion", count: 2, picks: ["Belize", "Dominica"] },
-              { name: "Deep cut", count: 3, picks: ["Kyrgyzstan", "North Macedonia", "Tunisia"] },
-              { name: "Rare", count: 4, picks: ["Palau", "Laos", "Greenland", "Niger"] },
-              { name: "Schooler", count: 5, picks: ["Bangladesh", "India", "Brazil", "Argentina", "Turkey"] },
-              { name: "Plankton", count: 4, picks: ["Japan", "South Korea", "China", "USA"] }
-            ]
-          },
-          {
-            q: "Name a planet or dwarf planet in our Solar System",
-            accepted: 13,
-            tiers: [
-              { name: "One in a Krillion", count: 2, picks: ["Haumea", "Makemake"] },
-              { name: "Deep cut", count: 2, picks: ["Eris", "Ceres"] },
-              { name: "Rare", count: 1, picks: ["Pluto"] },
-              { name: "Schooler", count: 3, picks: ["Uranus", "Neptune", "Mercury"] },
-              { name: "Plankton", count: 5, picks: ["Earth", "Mars", "Jupiter", "Saturn", "Venus"] }
-            ]
-          },
-          {
-            q: "Name a U.S. state bordering the Atlantic Ocean",
-            accepted: 14,
-            tiers: [
-              { name: "One in a Krillion", count: 1, picks: ["New Hampshire"] },
-              { name: "Deep cut", count: 2, picks: ["Delaware", "Rhode Island"] },
-              { name: "Rare", count: 3, picks: ["Connecticut", "Maryland", "Georgia"] },
-              { name: "Schooler", count: 4, picks: ["Maine", "Virginia", "South Carolina", "New Jersey"] },
-              { name: "Plankton", count: 4, picks: ["Florida", "New York", "North Carolina", "Massachusetts"] }
-            ]
-          },
-          {
-            q: "Name a chemical element that is a noble gas",
-            accepted: 7,
-            tiers: [
-              { name: "One in a Krillion", count: 1, picks: ["Oganesson"] },
-              { name: "Deep cut", count: 1, picks: ["Radon"] },
-              { name: "Rare", count: 2, picks: ["Krypton", "Xenon"] },
-              { name: "Schooler", count: 1, picks: ["Argon"] },
-              { name: "Plankton", count: 2, picks: ["Helium", "Neon"] }
-            ]
-          },
-          {
-            q: "Name a piece on a standard chessboard",
-            accepted: 6,
-            tiers: [
-              { name: "One in a Krillion", count: 1, picks: ["Rook"] },
-              { name: "Rare", count: 2, picks: ["Bishop", "Knight"] },
-              { name: "Schooler", count: 1, picks: ["King"] },
-              { name: "Plankton", count: 2, picks: ["Pawn", "Queen"] }
-            ]
-          }
-        ]
-      }
+  <div class="card hidden" id="gameScreen">
+    <div class="prompt-meta">
+      <span id="roundIndicator">PROMPT 1 / 7</span>
+      <span class="timer-box" id="timerDisplay">25s</span>
+    </div>
+    <div class="category-tag" id="categoryTag">CATEGORY</div>
+    <div class="prompt-text" id="promptText">Loading prompt...</div>
+
+    <form class="input-group" onsubmit="handleAnswerSubmit(event)">
+      <input type="text" id="answerInput" placeholder="Type a rare valid answer..." autocomplete="off" />
+      <button type="submit" class="pixel-btn coral">DIVE</button>
+    </form>
+    <div class="feedback-msg" id="feedbackMsg"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="rulesModal">
+  <div class="modal">
+    <h2 class="modal-title">HOW TO DIVE</h2>
+    <div class="rules-list">
+      <div>1. You face <strong>7 open-ended prompts</strong> with <strong>25 seconds</strong> on the clock for each.</div>
+      <div>2. Every accepted answer earns <strong>10 to 100 points</strong> based on how rare it is.</div>
+      <div>3. Each point sinks your crustacean <strong>10 meters</strong> deeper (7,000m max depth).</div>
+      <div style="margin-top: 6px; color: #7dd3fc;"><strong>RARITY TIERS:</strong></div>
+      <div>🐟 <strong>Surface Minnow (10 pts / 100m):</strong> Top-of-mind answer</div>
+      <div>🐠 <strong>Reef Swimmer (30 pts / 300m):</strong> Common knowledge</div>
+      <div>🪼 <strong>Twilight Diver (60 pts / 600m):</strong> Clever pick</div>
+      <div>🦑 <strong>Deep Cut (85 pts / 850m):</strong> Obscure gem</div>
+      <div>🦐 <strong>One in a Planktonic (100 pts / 1,000m):</strong> Ultra-rare!</div>
+    </div>
+    <button class="pixel-btn coral" onclick="closeModal('rulesModal')">GOT IT</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="roundModal">
+  <div class="modal">
+    <h2 class="modal-title" id="roundModalTitle">ANSWER LOCKED!</h2>
+    <div id="roundSubmittedWord" style="font-size: 18px; font-weight: 700; margin-bottom: 6px;"></div>
+    <div id="roundTierBadge" class="tier-badge tier-85">DEEP CUT (+850m)</div>
+    <p id="roundExplanation" style="font-size: 13px; color: #cbd5e1; margin: 12px 0 20px;"></p>
+    <button class="pixel-btn coral" id="nextPromptBtn" onclick="nextRound()">NEXT PROMPT ▶</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="endModal">
+  <div class="modal">
+    <h2 class="modal-title">DIVE COMPLETE!</h2>
+    <div style="font-family: var(--pixel-font); font-size: 20px; color: var(--accent-gold); margin-bottom: 8px;" id="finalDepthText">0m</div>
+    <div style="font-size: 14px; color: #7dd3fc; font-weight: 700;" id="finalRankText">Surface Drifter</div>
+
+    <div class="summary-list" id="summaryList"></div>
+
+    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 16px;">
+      <button class="pixel-btn" onclick="copyShareResult()">📋 SHARE</button>
+      <button class="pixel-btn coral" onclick="resetGame()">↻ PLAY AGAIN</button>
+    </div>
+    <div id="copyStatus" style="font-size: 12px; color: var(--accent-mint); margin-top: 10px; min-height: 16px;"></div>
+  </div>
+</div>
+<script>
+  function drawPixelSprite() {
+    const canvas = document.getElementById('diverCanvas');
+    const ctx = canvas.getContext('2d');
+    const sprite = [
+      "................",
+      "....RRRR........",
+      "...RRRRRR.......",
+      "..RRWWRRRR......",
+      "..RRRRRRRRRR....",
+      "...RRRRRRRRRR...",
+      "....RRRRRRRRRR..",
+      "...RR.RR.RRRRR..",
+      "..RR..RR..RRRR..",
+      "...........RRR..",
+      "............RR..",
+      "...........RRR..",
+      "..........RR.RR.",
+      "................",
+      "................",
+      "................"
     ];
-
-    let muted = false;
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-    function playTone(freq, type = "square", duration = 0.12, delay = 0) {
-      if (muted) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + delay);
-      osc.stop(audioCtx.currentTime + delay + duration);
-    }
-
-    function playScoreSound(pts) {
-      if (pts >= 85) {
-        [523, 659, 784, 1046].forEach((f, i) => playTone(f, "square", 0.14, i * 0.08));
-      } else if (pts > 0) {
-        [392, 523, 659].forEach((f, i) => playTone(f, "triangle", 0.14, i * 0.09));
-      } else {
-        playTone(160, "sawtooth", 0.25, 0);
-      }
-    }
-
-    document.getElementById("mute-btn").addEventListener("click", () => {
-      muted = !muted;
-      document.getElementById("mute-btn").textContent = muted ? "SFX: OFF" : "SFX: ON";
-    });
-
-    const canvas = document.getElementById("oceanCanvas");
-    const ctx = canvas.getContext("2d");
-    let targetDepth = 0, visualDepth = 0, tick = 0;
-
-    const bubbles = Array.from({ length: 28 }, () => ({
-      x: Math.random() * 320, y: Math.random() * 480,
-      r: Math.random() < 0.5 ? 2 : 3, speed: 0.3 + Math.random() * 0.7
-    }));
-
-    const fish = Array.from({ length: 6 }, (_, i) => ({
-      x: (i * 60) % 320, y: 120 + i * 55,
-      dir: i % 2 === 0 ? 1 : -1, speed: 0.25 + (i % 3) * 0.15
-    }));
-
-    function renderCanvas() {
-      tick++;
-      visualDepth += (targetDepth - visualDepth) * 0.06;
-      const ratio = Math.min(visualDepth / 6500, 1);
-
-      const topR = Math.round(56 * (1 - ratio) + 4 * ratio);
-      const topG = Math.round(189 * (1 - ratio) + 12 * ratio);
-      const topB = Math.round(248 * (1 - ratio) + 36 * ratio);
-      const botR = Math.round(14 * (1 - ratio) + 1 * ratio);
-      const botG = Math.round(116 * (1 - ratio) + 4 * ratio);
-      const botB = Math.round(144 * (1 - ratio) + 18 * ratio);
-
-      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      grad.addColorStop(0, `rgb(${topR}, ${topG}, ${topB})`);
-      grad.addColorStop(1, `rgb(${botR}, ${botG}, ${botB})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      if (ratio < 0.45) {
-        ctx.fillStyle = `rgba(255, 255, 255, ${(0.45 - ratio) * 0.18})`;
-        for (let i = 0; i < 4; i++) {
-          ctx.beginPath();
-          ctx.moveTo(40 + i * 75, 0); ctx.lineTo(80 + i * 75, 0);
-          ctx.lineTo(140 + i * 75, 320); ctx.lineTo(20 + i * 75, 320);
-          ctx.closePath(); ctx.fill();
+    const palette = { R: '#fb7185', W: '#ffffff' };
+    ctx.clearRect(0, 0, 16, 16);
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const ch = sprite[y][x];
+        if (palette[ch]) {
+          ctx.fillStyle = palette[ch];
+          ctx.fillRect(x, y, 1, 1);
         }
       }
-
-      ctx.fillStyle = `rgba(15, 23, 42, ${0.25 + ratio * 0.35})`;
-      fish.forEach((f) => {
-        f.x += f.dir * f.speed;
-        if (f.x > 335) f.x = -15;
-        if (f.x < -15) f.x = 335;
-        const fx = Math.round(f.x);
-        const fy = Math.round(f.y + Math.sin(tick * 0.04 + f.y) * 2);
-        ctx.fillRect(fx, fy, 10, 5);
-        ctx.fillRect(f.dir > 0 ? fx - 3 : fx + 10, fy + 1, 3, 3);
-      });
-
-      ctx.fillStyle = "rgba(224, 242, 254, 0.45)";
-      bubbles.forEach((b) => {
-        b.y -= b.speed;
-        if (b.y < -5) { b.y = 485; b.x = Math.random() * 320; }
-        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r);
-      });
-
-      const bob = Math.round(Math.sin(tick * 0.07) * 3);
-      const sx = 148, sy = Math.round(68 + ratio * 280) + bob;
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(sx, sy, 24, 12);
-      ctx.fillRect(sx + 6, sy - 4, 12, 4);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(sx + 14, sy + 3, 6, 6);
-      ctx.fillStyle = "#fb7185";
-      ctx.fillRect(sx - 4, sy + 3, 4, 6);
-      ctx.fillRect(sx + 4, sy + 12, 16, 2);
-
-      requestAnimationFrame(renderCanvas);
     }
-    requestAnimationFrame(renderCanvas);
-    let dives = [...FALLBACK_DIVES], activeDive = dives[0];
-    let roundIdx = 0, totalDepth = 0, timeLeft = 25, timerInterval = null, roundHistory = [];
+  }
+  drawPixelSprite();
 
-    function normalizeText(str) {
-      return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/^(the|a|an)\s+/i, "").replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
-    }
-
-    function levenshtein(a, b) {
-      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          dp[i][j] = a[i - 1] === b[j - 1]
-            ? dp[i - 1][j - 1]
-            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-        }
+  const PROMPTS = [
+    {
+      category: "GEOGRAPHY",
+      question: "Name a country whose flag contains a circle or sun.",
+      bestExample: "Palau or Kyrgyzstan",
+      answers: {
+        "japan": 10, "bangladesh": 30, "palau": 60, "south korea": 30, "korea": 30,
+        "brazil": 30, "india": 30, "argentina": 30, "uruguay": 60, "laos": 60,
+        "tunisia": 60, "turkey": 30, "greenland": 60, "north macedonia": 85,
+        "kyrgyzstan": 85, "kazakhstan": 85, "namibia": 85, "rwanda": 100,
+        "niger": 85, "malawi": 100, "kiribati": 100, "taiwan": 60, "philippines": 60
       }
-      return dp[a.length][b.length];
-    }
-
-    function findMatchInPrompt(promptObj, userInput) {
-      const cleanInput = normalizeText(userInput);
-      if (!cleanInput) return null;
-      for (const tier of promptObj.tiers) {
-        for (const pick of tier.picks) {
-          if (normalizeText(pick) === cleanInput) return { tierName: tier.name, matchedPick: pick };
-        }
+    },
+    {
+      category: "NATURE & ANIMALS",
+      question: "Name a species of bear.",
+      bestExample: "Spectacled Bear or Sun Bear",
+      answers: {
+        "polar": 10, "polar bear": 10, "grizzly": 10, "grizzly bear": 10,
+        "black": 10, "black bear": 10, "brown": 10, "brown bear": 10,
+        "panda": 10, "giant panda": 10, "koala": 0,
+        "sun bear": 60, "sun": 60, "sloth bear": 85, "sloth": 85,
+        "spectacled bear": 85, "spectacled": 85, "andean bear": 100, "andean": 100,
+        "asiatic black bear": 85, "moon bear": 85, "kodiak": 60, "kodiak bear": 60,
+        "spirit bear": 100, "kermode": 100, "kermode bear": 100, "gobi bear": 100
       }
-      for (const tier of promptObj.tiers) {
-        for (const pick of tier.picks) {
-          const cleanPick = normalizeText(pick);
-          const maxDist = cleanPick.length >= 8 ? 2 : cleanPick.length >= 5 ? 1 : 0;
-          if (maxDist > 0 && levenshtein(cleanInput, cleanPick) <= maxDist) {
-            return { tierName: tier.name, matchedPick: pick };
-          }
-        }
+    },
+    {
+      category: "SCIENCE",
+      question: "Name a chemical element with a 1-letter symbol.",
+      bestExample: "Yttrium (Y) or Vanadium (V)",
+      answers: {
+        "hydrogen": 10, "oxygen": 10, "carbon": 10, "nitrogen": 10,
+        "potassium": 30, "sulfur": 30, "sulphur": 30, "fluorine": 30,
+        "iodine": 60, "uranium": 30, "boron": 60, "phosphorus": 60,
+        "tungsten": 85, "vanadium": 85, "yttrium": 100
       }
-      return null;
-    }
-
-    async function loadDataset() {
-      const statusEl = document.getElementById("dataset-status");
-      const selectEl = document.getElementById("dive-select");
-      try {
-        const res = await fetch(DATASET_URL);
-        if (!res.ok) throw new Error("Network error");
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          dives = data;
-          statusEl.textContent = `Loaded ${dives.length} dives from OpenKrillion dataset!`;
-        }
-      } catch (err) {
-        statusEl.textContent = "Offline mode: using built-in sample dive";
-        statusEl.style.color = "#facc15";
+    },
+    {
+      category: "POP CULTURE",
+      question: "Name an original Avenger from the 2012 Marvel film.",
+      bestExample: "Clint Barton / Hawkeye",
+      answers: {
+        "iron man": 10, "tony stark": 10, "captain america": 10, "steve rogers": 10,
+        "thor": 10, "hulk": 10, "bruce banner": 10, "black widow": 30,
+        "natasha romanoff": 30, "hawkeye": 60, "clint barton": 85
       }
-      selectEl.innerHTML = "";
-      dives.forEach((d, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `Dive #${d.n} (${d.date}) — ${d.prompts.length} Prompts`;
-        selectEl.appendChild(opt);
-      });
-    }
-
-    function showSection(id) {
-      ["start-screen", "game-screen", "round-popup", "summary-screen"].forEach((sec) => {
-        document.getElementById(sec).classList.toggle("hidden", sec !== id);
-      });
-    }
-
-    function startDive() {
-      const selectedIdx = parseInt(document.getElementById("dive-select").value, 10) || 0;
-      activeDive = dives[selectedIdx];
-      roundIdx = 0; totalDepth = 0; targetDepth = 0; roundHistory = [];
-      document.getElementById("depth-display").textContent = "DEPTH: 0m";
-      playTone(440, "square", 0.1, 0);
-      loadRound();
-    }
-
-    function loadRound() {
-      if (roundIdx >= activeDive.prompts.length) { finishDive(); return; }
-      const currentPrompt = activeDive.prompts[roundIdx];
-      timeLeft = 25;
-      document.getElementById("round-display").textContent = `${roundIdx + 1} / ${activeDive.prompts.length}`;
-      document.getElementById("prompt-text").textContent = currentPrompt.q;
-      document.getElementById("answer-input").value = "";
-      document.getElementById("feedback-msg").textContent = "";
-      document.getElementById("timer-fill").style.width = "100%";
-      document.getElementById("timer-fill").style.backgroundColor = "#facc15";
-      showSection("game-screen");
-      document.getElementById("answer-input").focus();
-
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        timeLeft = Math.max(0, timeLeft - 0.1);
-        const pct = (timeLeft / 25) * 100;
-        const fill = document.getElementById("timer-fill");
-        fill.style.width = `${pct}%`;
-        if (pct < 25) fill.style.backgroundColor = "#fb7185";
-        if (timeLeft <= 0) { clearInterval(timerInterval); completeRound("Missed", "TIME'S UP!"); }
-      }, 100);
-    }
-
-    function completeRound(tierName, displayAnswer) {
-      clearInterval(timerInterval);
-      const currentPrompt = activeDive.prompts[roundIdx];
-      const meta = TIER_META[tierName] || { pts: 10, color: "#38bdf8", emoji: "🐟" };
-      const depthGained = meta.pts * 10;
-      totalDepth += depthGained;
-      targetDepth = totalDepth;
-      document.getElementById("depth-display").textContent = `DEPTH: ${totalDepth}m`;
-      roundHistory.push({ q: currentPrompt.q, answer: displayAnswer, tier: tierName, depth: depthGained, emoji: meta.emoji });
-      playScoreSound(meta.pts);
-
-      const badge = document.getElementById("result-badge");
-      badge.textContent = tierName.toUpperCase();
-      badge.style.color = meta.color;
-      document.getElementById("result-answer").textContent = displayAnswer;
-      document.getElementById("result-points").textContent = depthGained > 0 ? `+${depthGained}m Depth (${meta.pts} pts)` : "+0m Depth";
-
-      const breakdownEl = document.getElementById("tier-breakdown");
-      breakdownEl.innerHTML = `<div style="color:#94a3b8; margin-bottom:6px;">DATASET SAMPLE PICKS (${currentPrompt.accepted} accepted):</div>`;
-      currentPrompt.tiers.forEach((t) => {
-        const tMeta = TIER_META[t.name] || { color: "#f8fafc" };
-        const row = document.createElement("div");
-        row.className = "tier-row";
-        row.innerHTML = `<span style="color:${tMeta.color}">${t.name}:</span> ${t.picks.slice(0, 4).join(", ")}`;
-        breakdownEl.appendChild(row);
-      });
-
-      document.getElementById("next-round-btn").textContent =
-        roundIdx + 1 < activeDive.prompts.length ? "NEXT PROMPT" : "VIEW FINAL DEPTH";
-      showSection("round-popup");
-    }
-
-    function finishDive() {
-      document.getElementById("round-display").textContent = "DONE";
-      document.getElementById("final-depth-text").textContent = `TOTAL DEPTH: ${totalDepth}m`;
-      const listEl = document.getElementById("summary-list");
-      listEl.innerHTML = "";
-      roundHistory.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "summary-item";
-        div.innerHTML = `<span>${item.emoji} #${idx + 1}: ${item.answer}</span><span style="color:#facc15">+${item.depth}m</span>`;
-        listEl.appendChild(div);
-      });
-      showSection("summary-screen");
-    }
-
-    document.getElementById("answer-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const match = findMatchInPrompt(activeDive.prompts[roundIdx], document.getElementById("answer-input").value);
-      if (match) {
-        completeRound(match.tierName, match.matchedPick);
-      } else {
-        playTone(180, "sawtooth", 0.1, 0);
-        document.getElementById("feedback-msg").textContent = "Not in dataset sample—try another answer!";
+    },
+    {
+      category: "FOOD & DRINK",
+      question: "Name a variety of cheese.",
+      bestExample: "Mimolette or Halloumi",
+      answers: {
+        "cheddar": 10, "mozzarella": 10, "parmesan": 10, "swiss": 10,
+        "brie": 30, "gouda": 30, "feta": 30, "provolone": 30, "american": 10,
+        "blue": 30, "gorgonzola": 60, "camembert": 60, "gruyere": 60,
+        "manchego": 60, "havarti": 60, "muenster": 60, "ricotta": 30,
+        "mascarpone": 60, "halloumi": 85, "paneer": 60, "roquefort": 85,
+        "stilton": 85, "burrata": 60, "comte": 85, "mimolette": 100,
+        "epoisses": 100, "taleggio": 100, "raclette": 85, "jarlsberg": 85
       }
-    });
+    },
+    {
+      category: "SPORTS",
+      question: "Name a winter Olympic sport.",
+      bestExample: "Skeleton or Biathlon",
+      answers: {
+        "skiing": 10, "snowboarding": 10, "ice hockey": 10, "hockey": 10,
+        "figure skating": 10, "speed skating": 30, "curling": 30,
+        "bobsled": 30, "bobsleigh": 30, "luge": 60, "skeleton": 85,
+        "biathlon": 85, "ski jumping": 60, "nordic combined": 100,
+        "cross country skiing": 30, "alpine skiing": 30, "freestyle skiing": 60
+      }
+    },
+    {
+      category: "MUSIC",
+      question: "Name a stringed orchestral instrument.",
+      bestExample: "Double Bass or Viola",
+      answers: {
+        "violin": 10, "cello": 10, "violoncello": 85, "viola": 60,
+        "double bass": 60, "upright bass": 60, "contrabass": 85, "harp": 30
+      }
+    }
+  ];
 
-    document.getElementById("start-btn").addEventListener("click", startDive);
-    document.getElementById("next-round-btn").addEventListener("click", () => { roundIdx++; loadRound(); });
-    document.getElementById("restart-btn").addEventListener("click", () => {
-      targetDepth = 0; document.getElementById("round-display").textContent = "READY"; showSection("start-screen");
-    });
+  let currentRound = 0, totalPoints = 0, timeLeft = 25, timerInterval = null, history = [];
 
-    document.getElementById("share-btn").addEventListener("click", () => {
-      const grid = roundHistory.map((r) => `${r.emoji} +${r.depth}m (${r.tier})`).join("\n");
-      const shareText = `🦐 Krillion Dive #${activeDive.n} (${activeDive.date})\n🌊 Total Depth: ${totalDepth}m\n\n${grid}`;
-      navigator.clipboard.writeText(shareText).then(() => {
-        const btn = document.getElementById("share-btn");
-        btn.textContent = "COPIED TO CLIPBOARD!";
-        setTimeout(() => (btn.textContent = "COPY EMOJI RESULTS"), 2000);
-      });
-    });
+  function startGame() {
+    currentRound = 0; totalPoints = 0; history = [];
+    updateDepthUI(0);
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+    loadRound();
+  }
 
-    loadDataset();
-  </script>
-</body>
-</html>
+  function loadRound() {
+    if (currentRound >= PROMPTS.length) { endGame(); return; }
+    const item = PROMPTS[currentRound];
+    document.getElementById('roundIndicator').textContent = `PROMPT ${currentRound + 1} / ${PROMPTS.length}`;
+    document.getElementById('categoryTag').textContent = item.category;
+    document.getElementById('promptText').textContent = item.question;
+    document.getElementById('feedbackMsg').textContent = "";
+    const input = document.getElementById('answerInput');
+    input.value = ""; input.disabled = false; input.focus();
 
+    timeLeft = 25;
+    updateTimerDisplay();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) { clearInterval(timerInterval); scoreAnswer("", true); }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const el = document.getElementById('timerDisplay');
+    el.textContent = `${timeLeft}s`;
+    el.classList.toggle('urgent', timeLeft <= 7);
+  }
+
+  function handleAnswerSubmit(e) {
+    e.preventDefault();
+    const raw = document.getElementById('answerInput').value.trim();
+    if (!raw) return;
+    const item = PROMPTS[currentRound];
+    const normalized = raw.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+
+    if (!(normalized in item.answers) || item.answers[normalized] === 0) {
+      document.getElementById('feedbackMsg').textContent =
+        item.answers[normalized] === 0
+          ? `"${raw}" is a common trap—not valid! Try again!`
+          : `"${raw}" wasn't recognized. Check spelling or try another!`;
+      return;
+    }
+    clearInterval(timerInterval);
+    scoreAnswer(raw, false, item.answers[normalized]);
+  }
+
+  function getTierMeta(pts) {
+    if (pts === 100) return { label: "🦐 ONE IN A PLANKTONIC", cls: "tier-100", emoji: "🟨" };
+    if (pts >= 85)  return { label: "🦑 DEEP CUT", cls: "tier-85", emoji: "🟪" };
+    if (pts >= 60)  return { label: "🪼 TWILIGHT DIVER", cls: "tier-60", emoji: "🟦" };
+    if (pts >= 30)  return { label: "🐠 REEF SWIMMER", cls: "tier-30", emoji: "🟩" };
+    if (pts >= 10)  return { label: "🐟 SURFACE MINNOW", cls: "tier-10", emoji: "⬜" };
+    return { label: "💨 TIME EXPIRED", cls: "tier-0", emoji: "⬛" };
+  }
+
+  function scoreAnswer(rawWord, timedOut, pts = 0) {
+    document.getElementById('answerInput').disabled = true;
+    const item = PROMPTS[currentRound];
+    const tier = getTierMeta(pts);
+    const depthGained = pts * 10;
+
+    totalPoints += pts;
+    updateDepthUI(totalPoints * 10);
+
+    history.push({ category: item.category, answer: timedOut ? "(No Answer)" : rawWord, depth: depthGained, emoji: tier.emoji });
+
+    document.getElementById('roundModalTitle').textContent = timedOut ? "OUT OF AIR!" : "DIVE RECORDED!";
+    document.getElementById('roundSubmittedWord').textContent = timedOut ? "Time ran out" : `"${rawWord.toUpperCase()}"`;
+    const badge = document.getElementById('roundTierBadge');
+    badge.textContent = `${tier.label} (+${depthGained}m)`;
+    badge.className = `tier-badge ${tier.cls}`;
+
+    document.getElementById('roundExplanation').innerHTML = `Top-tier deep cut example: <strong>${item.bestExample}</strong>`;
+    document.getElementById('nextPromptBtn').textContent = currentRound + 1 >= PROMPTS.length ? "SEE FINAL DEPTH ▶" : "NEXT PROMPT ▶";
+    openModal('roundModal');
+  }
+
+  function nextRound() { closeModal('roundModal'); currentRound++; loadRound(); }
+
+  function updateDepthUI(depthMeters) {
+    document.getElementById('depthDisplay').textContent = `${depthMeters.toLocaleString()}m`;
+    document.getElementById('depthBar').style.width = `${Math.min(100, (depthMeters / 7000) * 100)}%`;
+
+    const zoneEl = document.getElementById('zoneDisplay');
+    if (depthMeters < 1000) {
+      zoneEl.textContent = "🌊 Sunlight Zone";
+      document.body.style.background = "linear-gradient(180deg, #0ea5e9 0%, #0369a1 50%, #082f49 100%)";
+    } else if (depthMeters < 3000) {
+      zoneEl.textContent = "🌑 Twilight Zone";
+      document.body.style.background = "linear-gradient(180deg, #0369a1 0%, #082f49 60%, #020617 100%)";
+    } else if (depthMeters < 5000) {
+      zoneEl.textContent = "🌌 Midnight Zone";
+      document.body.style.background = "linear-gradient(180deg, #082f49 0%, #041224 60%, #020617 100%)";
+    } else {
+      zoneEl.textContent = "🌋 Hadal Trench";
+      document.body.style.background = "linear-gradient(180deg, #041224 0%, #020617 100%)";
+    }
+  }
+
+  function endGame() {
+    document.getElementById('gameScreen').classList.add('hidden');
+    const finalMeters = totalPoints * 10;
+    document.getElementById('finalDepthText').textContent = `${finalMeters.toLocaleString()}m / 7,000m`;
+
+    let rank = "Surface Plankton";
+    if (finalMeters >= 6000) rank = "🏆 Abyssal Leviathan";
+    else if (finalMeters >= 4500) rank = "🦑 Trench Explorer";
+    else if (finalMeters >= 2500) rank = "🪼 Deep Sea Diver";
+    document.getElementById('finalRankText').textContent = rank;
+
+document.getElementById('summaryList').innerHTML = history.map((h, i) => <div class="summary-item"> <span>${h.emoji} <strong>${i + 1}. ${h.category}</strong>: ${h.answer}</span> <span style="color: var(--accent-gold); font-weight: bold;">+${h.depth}m</span> </div>).join('');
+openModal('endModal');
+}
+function copyShareResult() {
+const finalMeters = totalPoints * 10;
+const grid = history.map(h => h.emoji).join('');
+const shareText = 🦐 PLANKTONIC Dive: ${finalMeters.toLocaleString()}m / 7,000m\n${grid}\nPlay at: ${window.location.href};
+navigator.clipboard.writeText(shareText).then(() => {
+document.getElementById('copyStatus').textContent = "Copied result to clipboard!";
+});
+}
+function resetGame() { closeModal('endModal'); document.getElementById('copyStatus').textContent = ""; startGame(); }
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
