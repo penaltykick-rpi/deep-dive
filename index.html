@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLANKTONIC — The Daily Ocean Dive</title>
+  <title>PLANKTONIC — Daily Ocean Dive</title>
   <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
@@ -18,14 +19,7 @@
       --pixel-font: 'Press Start 2P', monospace;
       --body-font: 'Space Mono', monospace;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      image-rendering: pixelated;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
     body {
       font-family: var(--body-font);
       color: var(--text-main);
@@ -38,17 +32,14 @@
       overflow-x: hidden;
       position: relative;
     }
-
-    body::before {
-      content: "";
+    canvas#bgCanvas {
       position: fixed;
       inset: 0;
-      background-image: radial-gradient(rgba(255,255,255,0.08) 2px, transparent 2px);
-      background-size: 32px 32px;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 0;
     }
-
     .container {
       width: 100%;
       max-width: 680px;
@@ -58,7 +49,6 @@
       flex-direction: column;
       min-height: 100vh;
     }
-
     header {
       display: flex;
       justify-content: space-between;
@@ -67,20 +57,14 @@
       background: var(--panel-bg);
       border: 4px solid var(--border-light);
       box-shadow: 0 6px 0 var(--border-dark);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-
-    .logo {
-      font-family: var(--pixel-font);
-      font-size: 16px;
-      color: var(--accent-coral);
-      text-shadow: 2px 2px 0 #000;
-    }
-
+    .logo { font-family: var(--pixel-font); font-size: 15px; color: var(--accent-coral); text-shadow: 2px 2px 0 #000; }
+    .header-btns { display: flex; gap: 8px; }
     .pixel-btn {
       font-family: var(--pixel-font);
       font-size: 10px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: #0284c7;
       color: #fff;
       border: 3px solid #bae6fd;
@@ -88,18 +72,13 @@
       cursor: pointer;
       text-transform: uppercase;
     }
-
     .pixel-btn:hover { background: #0369a1; }
     .pixel-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0c4a6e; }
-
-    .pixel-btn.coral {
-      background: #e11d48;
-      border-color: #fda4af;
-      box-shadow: 0 4px 0 #881337;
-    }
+    .pixel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pixel-btn.coral { background: #e11d48; border-color: #fda4af; box-shadow: 0 4px 0 #881337; }
     .pixel-btn.coral:hover { background: #be123c; }
     .ocean-stage {
-      background: rgba(2, 12, 27, 0.75);
+      background: rgba(2, 12, 27, 0.78);
       border: 4px solid var(--border-light);
       box-shadow: 0 6px 0 var(--border-dark);
       padding: 16px;
@@ -109,7 +88,6 @@
       justify-content: space-between;
       gap: 16px;
     }
-
     .sprite-box {
       width: 96px;
       height: 96px;
@@ -119,41 +97,25 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
     }
-
-    canvas#diverCanvas {
-      width: 80px;
-      height: 80px;
-      animation: bob 2.2s ease-in-out infinite;
-    }
-
-    @keyframes bob {
-      0%, 100% { transform: translateY(-4px); }
-      50% { transform: translateY(4px); }
-    }
-
+    canvas#diverCanvas { width: 80px; height: 80px; animation: bob 2s ease-in-out infinite; }
+    @keyframes bob { 0%, 100% { transform: translateY(-4px) rotate(-2deg); } 50% { transform: translateY(4px) rotate(2deg); } }
+    @keyframes divePlunge { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(18px) scale(0.92); } 100% { transform: translateY(0) scale(1); } }
+    .plunging { animation: divePlunge 0.6s ease-out !important; }
     .depth-stats { flex: 1; display: flex; flex-direction: column; gap: 10px; }
     .depth-row { display: flex; justify-content: space-between; align-items: baseline; }
     .depth-label { font-family: var(--pixel-font); font-size: 10px; color: #7dd3fc; }
     .depth-value { font-family: var(--pixel-font); font-size: 18px; color: var(--accent-gold); text-shadow: 2px 2px 0 #000; }
-
-    .depth-bar-wrap {
-      width: 100%;
-      height: 18px;
-      background: #0f172a;
-      border: 3px solid #38bdf8;
-      padding: 2px;
-    }
-
+    .depth-bar-wrap { width: 100%; height: 18px; background: #0f172a; border: 3px solid #38bdf8; padding: 2px; }
     .depth-bar-fill {
       height: 100%;
       width: 0%;
       background: repeating-linear-gradient(90deg, #34d399, #34d399 8px, #10b981 8px, #10b981 16px);
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     .zone-badge { font-size: 12px; color: #bae6fd; font-weight: 700; }
-
     .card {
       background: var(--panel-bg);
       border: 4px solid var(--border-light);
@@ -161,110 +123,59 @@
       padding: 24px;
       text-align: center;
     }
-
-    .title-hero {
-      font-family: var(--pixel-font);
-      font-size: 24px;
-      line-height: 1.5;
-      color: var(--accent-coral);
-      text-shadow: 3px 3px 0 #000;
-      margin-bottom: 12px;
-    }
-
-    .subtitle { font-size: 14px; color: #cbd5e1; margin-bottom: 24px; line-height: 1.6; }
-
-    .prompt-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      font-family: var(--pixel-font);
-      font-size: 11px;
-    }
-
-    .timer-box { color: var(--accent-gold); background: #1e293b; padding: 6px 10px; border: 2px solid var(--accent-gold); }
-    .timer-box.urgent { color: #fb7185; border-color: #fb7185; animation: pulse 0.5s infinite alternate; }
-    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
-
-    .category-tag {
-      display: inline-block;
-      font-family: var(--pixel-font);
-      font-size: 9px;
-      background: #0369a1;
-      color: #e0f2fe;
-      padding: 6px 10px;
-      border: 2px solid #7dd3fc;
-      margin-bottom: 14px;
-    }
-
-    .prompt-text { font-size: 20px; font-weight: 700; line-height: 1.45; margin-bottom: 22px; color: #fff; }
-    .input-group { display: flex; gap: 10px; margin-bottom: 12px; }
-
-    input[type="text"] {
-      flex: 1;
+    .title-hero { font-family: var(--pixel-font); font-size: 22px; line-height: 1.5; color: var(--accent-coral); text-shadow: 3px 3px 0 #000; margin-bottom: 12px; }
+    .subtitle { font-size: 14px; color: #cbd5e1; margin-bottom: 20px; line-height: 1.6; }
+    .dive-selector { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+    select {
       font-family: var(--body-font);
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 14px;
+      padding: 10px;
       background: #0f172a;
       color: #fff;
       border: 3px solid #38bdf8;
-      outline: none;
+      max-width: 280px;
     }
+    .prompt-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-family: var(--pixel-font); font-size: 11px; }
+    .timer-box { color: var(--accent-gold); background: #1e293b; padding: 6px 10px; border: 2px solid var(--accent-gold); }
+    .timer-box.urgent { color: #fb7185; border-color: #fb7185; animation: pulse 0.45s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
+    .category-tag { display: inline-block; font-family: var(--pixel-font); font-size: 9px; background: #0369a1; color: #e0f2fe; padding: 6px 10px; border: 2px solid #7dd3fc; margin-bottom: 14px; }
+    .prompt-text { font-size: 19px; font-weight: 700; line-height: 1.45; margin-bottom: 22px; color: #fff; }
+    .input-group { display: flex; gap: 10px; margin-bottom: 12px; }
+    input[type="text"] { flex: 1; font-family: var(--body-font); font-size: 16px; font-weight: 700; padding: 14px; background: #0f172a; color: #fff; border: 3px solid #38bdf8; outline: none; }
     input[type="text"]:focus { border-color: var(--accent-gold); }
-
     .feedback-msg { min-height: 22px; font-size: 13px; color: #fda4af; font-weight: 700; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.active { display: flex; }
-
-    .modal {
-      background: #06182c;
-      border: 4px solid var(--border-light);
-      box-shadow: 0 8px 0 #000;
-      max-width: 500px;
-      width: 100%;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .modal-title { font-family: var(--pixel-font); font-size: 16px; color: var(--accent-gold); margin-bottom: 16px; line-height: 1.4; }
-
-    .tier-badge { display: inline-block; font-family: var(--pixel-font); font-size: 12px; padding: 8px 14px; margin: 10px 0; border: 3px solid #fff; }
+    .modal { background: #06182c; border: 4px solid var(--border-light); box-shadow: 0 8px 0 #000; max-width: 520px; width: 100%; padding: 24px; text-align: center; animation: popIn 0.2s ease-out; }
+    @keyframes popIn { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-title { font-family: var(--pixel-font); font-size: 16px; color: var(--accent-gold); margin-bottom: 14px; line-height: 1.4; }
+    .tier-badge { display: inline-block; font-family: var(--pixel-font); font-size: 11px; padding: 8px 14px; margin: 10px 0; border: 3px solid #fff; }
     .tier-0 { background: #334155; color: #cbd5e1; }
     .tier-10 { background: #0284c7; color: #fff; }
+    .tier-15 { background: #0369a1; color: #e0f2fe; }
     .tier-30 { background: #0d9488; color: #fff; }
     .tier-60 { background: #7c3aed; color: #fff; }
     .tier-85 { background: #db2777; color: #fff; }
     .tier-100 { background: #eab308; color: #000; border-color: #fef08a; }
-
-    .rules-list { text-align: left; font-size: 13px; line-height: 1.6; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
-    .summary-list { text-align: left; margin: 16px 0; max-height: 260px; overflow-y: auto; border-top: 2px solid #1e293b; border-bottom: 2px solid #1e293b; padding: 10px 0; }
-    .summary-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px dashed #1e293b; font-size: 13px; }
+    .rules-list { text-align: left; font-size: 12px; line-height: 1.6; margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .summary-list { text-align: left; margin: 14px 0; max-height: 250px; overflow-y: auto; border-top: 2px solid #1e293b; border-bottom: 2px solid #1e293b; padding: 8px 0; }
+    .summary-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px dashed #1e293b; font-size: 12px; gap: 8px; }
     .hidden { display: none !important; }
-
-    @media (max-width: 520px) {
-      .input-group { flex-direction: column; }
-      .title-hero { font-size: 18px; }
-      .prompt-text { font-size: 17px; }
-    }
+    @media (max-width: 520px) { .input-group { flex-direction: column; } .title-hero { font-size: 17px; } .prompt-text { font-size: 16px; } }
   </style>
 </head>
 <body>
+<canvas id="bgCanvas"></canvas>
 
 <div class="container">
   <header>
     <div class="logo">🦐 PLANKTONIC</div>
-    <button class="pixel-btn" onclick="openModal('rulesModal')">? Rules</button>
+    <div class="header-btns">
+      <button class="pixel-btn" onclick="pickRandomDive()">🎲 Random</button>
+      <button class="pixel-btn" onclick="openModal('rulesModal')">? Rules</button>
+    </div>
   </header>
 
   <div class="ocean-stage">
@@ -280,20 +191,21 @@
         <div class="depth-bar-fill" id="depthBar"></div>
       </div>
       <div class="depth-row">
-        <span class="zone-badge" id="zoneDisplay">🌊 Sunlight Zone (0m)</span>
+        <span class="zone-badge" id="zoneDisplay">🌊 Sunlight Zone</span>
         <span class="depth-label">GOAL: 7,000m</span>
       </div>
     </div>
   </div>
 
   <div class="card" id="startScreen">
-    <h1 class="title-hero">THE DAILY DIVE</h1>
-    <p class="subtitle">
-      7 prompts. 25 seconds per prompt.<br>
-      Obvious answers keep you near the surface.<br>
-      Obscure answers sink you into the abyss!
-    </p>
-    <button class="pixel-btn coral" style="font-size: 13px; padding: 14px 24px;" onclick="startGame()">
+    <h1 class="title-hero">DAILY OCEAN DIVE</h1>
+    <p class="subtitle" id="repoStatusText">Connecting to Krillion dataset on GitHub...</p>
+    <div class="dive-selector">
+      <select id="diveSelect" disabled>
+        <option>Loading dives...</option>
+      </select>
+    </div>
+    <button class="pixel-btn coral" id="startBtn" style="font-size: 13px; padding: 14px 24px;" onclick="startGame()" disabled>
       ▼ BEGIN DESCENT
     </button>
   </div>
@@ -303,9 +215,8 @@
       <span id="roundIndicator">PROMPT 1 / 7</span>
       <span class="timer-box" id="timerDisplay">25s</span>
     </div>
-    <div class="category-tag" id="categoryTag">CATEGORY</div>
+    <div class="category-tag" id="categoryTag">DIVE #1</div>
     <div class="prompt-text" id="promptText">Loading prompt...</div>
-
     <form class="input-group" onsubmit="handleAnswerSubmit(event)">
       <input type="text" id="answerInput" placeholder="Type a rare valid answer..." autocomplete="off" />
       <button type="submit" class="pixel-btn coral">DIVE</button>
@@ -318,15 +229,15 @@
   <div class="modal">
     <h2 class="modal-title">HOW TO DIVE</h2>
     <div class="rules-list">
-      <div>1. You face <strong>7 open-ended prompts</strong> with <strong>25 seconds</strong> on the clock for each.</div>
-      <div>2. Every accepted answer earns <strong>10 to 100 points</strong> based on how rare it is.</div>
-      <div>3. Each point sinks your crustacean <strong>10 meters</strong> deeper (7,000m max depth).</div>
-      <div style="margin-top: 6px; color: #7dd3fc;"><strong>RARITY TIERS:</strong></div>
-      <div>🐟 <strong>Surface Minnow (10 pts / 100m):</strong> Top-of-mind answer</div>
-      <div>🐠 <strong>Reef Swimmer (30 pts / 300m):</strong> Common knowledge</div>
-      <div>🪼 <strong>Twilight Diver (60 pts / 600m):</strong> Clever pick</div>
-      <div>🦑 <strong>Deep Cut (85 pts / 850m):</strong> Obscure gem</div>
-      <div>🦐 <strong>One in a Planktonic (100 pts / 1,000m):</strong> Ultra-rare!</div>
+      <div>1. Face <strong>7 open prompts</strong> with <strong>25 seconds</strong> per prompt.</div>
+      <div>2. Rarer accepted answers earn more points &amp; sink you <strong>10m per point</strong>:</div>
+      <div>🐟 <strong>Plankton (10 pts / 100m)</strong></div>
+      <div>🐡 <strong>Too Clever (15 pts / 150m)</strong></div>
+      <div>🐠 <strong>Schooler (30 pts / 300m)</strong></div>
+      <div>🪼 <strong>Rare (60 pts / 600m)</strong></div>
+      <div>🦑 <strong>Deep Cut (85 pts / 850m)</strong></div>
+      <div>🦐 <strong>One in a Krillion (100 pts / 1,000m)</strong></div>
+      <div style="color:#94a3b8; font-size:11px; margin-top:4px;">Dataset powered by StruggleYang/krillion-dataset (CC BY 4.0).</div>
     </div>
     <button class="pixel-btn coral" onclick="closeModal('rulesModal')">GOT IT</button>
   </div>
@@ -334,10 +245,10 @@
 
 <div class="modal-backdrop" id="roundModal">
   <div class="modal">
-    <h2 class="modal-title" id="roundModalTitle">ANSWER LOCKED!</h2>
+    <h2 class="modal-title" id="roundModalTitle">DIVE RECORDED!</h2>
     <div id="roundSubmittedWord" style="font-size: 18px; font-weight: 700; margin-bottom: 6px;"></div>
     <div id="roundTierBadge" class="tier-badge tier-85">DEEP CUT (+850m)</div>
-    <p id="roundExplanation" style="font-size: 13px; color: #cbd5e1; margin: 12px 0 20px;"></p>
+    <p id="roundExplanation" style="font-size: 12px; color: #cbd5e1; margin: 12px 0 20px; line-height: 1.5;"></p>
     <button class="pixel-btn coral" id="nextPromptBtn" onclick="nextRound()">NEXT PROMPT ▶</button>
   </div>
 </div>
@@ -345,143 +256,210 @@
 <div class="modal-backdrop" id="endModal">
   <div class="modal">
     <h2 class="modal-title">DIVE COMPLETE!</h2>
-    <div style="font-family: var(--pixel-font); font-size: 20px; color: var(--accent-gold); margin-bottom: 8px;" id="finalDepthText">0m</div>
+    <div style="font-family: var(--pixel-font); font-size: 20px; color: var(--accent-gold); margin-bottom: 6px;" id="finalDepthText">0m</div>
     <div style="font-size: 14px; color: #7dd3fc; font-weight: 700;" id="finalRankText">Surface Drifter</div>
-
     <div class="summary-list" id="summaryList"></div>
-
     <div style="display: flex; gap: 10px; justify-content: center; margin-top: 16px;">
       <button class="pixel-btn" onclick="copyShareResult()">📋 SHARE</button>
-      <button class="pixel-btn coral" onclick="resetGame()">↻ PLAY AGAIN</button>
+      <button class="pixel-btn coral" onclick="resetGame()">↻ REPLAY DIVE</button>
     </div>
     <div id="copyStatus" style="font-size: 12px; color: var(--accent-mint); margin-top: 10px; min-height: 16px;"></div>
   </div>
 </div>
 <script>
+  // 1. ANIMATED OCEAN BUBBLES & PARTICLES BACKGROUND
+  var bgCanvas = document.getElementById('bgCanvas');
+  var bgCtx = bgCanvas.getContext('2d');
+  var bubbles = [];
+
+  function resizeBg() {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeBg);
+  resizeBg();
+
+  for (var b = 0; b < 45; b++) {
+    bubbles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      size: Math.random() > 0.7 ? 6 : 4,
+      speed: 0.4 + Math.random() * 1.1,
+      wobble: Math.random() * Math.PI * 2
+    });
+  }
+
+  function animateOceanBg() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    for (var i = 0; i < bubbles.length; i++) {
+      var p = bubbles[i];
+      p.y -= p.speed;
+      p.wobble += 0.03;
+      var drawX = Math.floor(p.x + Math.sin(p.wobble) * 6);
+      var drawY = Math.floor(p.y);
+      if (p.y < -10) {
+        p.y = bgCanvas.height + 10;
+        p.x = Math.random() * bgCanvas.width;
+      }
+      bgCtx.fillStyle = 'rgba(186, 230, 253, 0.25)';
+      bgCtx.fillRect(drawX, drawY, p.size, p.size);
+    }
+    requestAnimationFrame(animateOceanBg);
+  }
+  animateOceanBg();
+
+  // 2. ANIMATED 2-FRAME PIXEL CRUSTACEAN SPRITE
+  var spriteFrame = 0;
   function drawPixelSprite() {
-    const canvas = document.getElementById('diverCanvas');
-    const ctx = canvas.getContext('2d');
-    const sprite = [
-      "................",
-      "....RRRR........",
-      "...RRRRRR.......",
-      "..RRWWRRRR......",
-      "..RRRRRRRRRR....",
-      "...RRRRRRRRRR...",
-      "....RRRRRRRRRR..",
-      "...RR.RR.RRRRR..",
-      "..RR..RR..RRRR..",
-      "...........RRR..",
-      "............RR..",
-      "...........RRR..",
-      "..........RR.RR.",
-      "................",
-      "................",
-      "................"
+    var canvas = document.getElementById('diverCanvas');
+    var ctx = canvas.getContext('2d');
+    var frames = [
+      [
+        "................",
+        "....RRRR........",
+        "...RRRRRR.......",
+        "..RRWWRRRR......",
+        "..RRRRRRRRRR....",
+        "...RRRRRRRRRR...",
+        "....RRRRRRRRRR..",
+        "...RR.RR.RRRRR..",
+        "..RR..RR..RRRR..",
+        "...........RRR..",
+        "............RR..",
+        "...........RRR..",
+        "..........RR.RR.",
+        "................",
+        "................",
+        "................"
+      ],
+      [
+        "................",
+        "....RRRR........",
+        "...RRRRRR.......",
+        "..RRWWRRRR......",
+        "..RRRRRRRRRR....",
+        "...RRRRRRRRRR...",
+        "....RRRRRRRRRR..",
+        "....RR.RR.RRRR..",
+        ".....RR..RR.RR..",
+        "...........RRR..",
+        "..........RRR...",
+        "...........RR...",
+        ".........RR.RR..",
+        "................",
+        "................",
+        "................"
+      ]
     ];
-    const palette = { R: '#fb7185', W: '#ffffff' };
+    var palette = { R: '#fb7185', W: '#ffffff' };
+    var grid = frames[spriteFrame % 2];
     ctx.clearRect(0, 0, 16, 16);
-    for (let y = 0; y < 16; y++) {
-      for (let x = 0; x < 16; x++) {
-        const ch = sprite[y][x];
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 16; x++) {
+        var ch = grid[y][x];
         if (palette[ch]) {
           ctx.fillStyle = palette[ch];
           ctx.fillRect(x, y, 1, 1);
         }
       }
     }
+    spriteFrame++;
   }
   drawPixelSprite();
+  setInterval(drawPixelSprite, 450);
 
-  const PROMPTS = [
-    {
-      category: "GEOGRAPHY",
-      question: "Name a country whose flag contains a circle or sun.",
-      bestExample: "Palau or Kyrgyzstan",
-      answers: {
-        "japan": 10, "bangladesh": 30, "palau": 60, "south korea": 30, "korea": 30,
-        "brazil": 30, "india": 30, "argentina": 30, "uruguay": 60, "laos": 60,
-        "tunisia": 60, "turkey": 30, "greenland": 60, "north macedonia": 85,
-        "kyrgyzstan": 85, "kazakhstan": 85, "namibia": 85, "rwanda": 100,
-        "niger": 85, "malawi": 100, "kiribati": 100, "taiwan": 60, "philippines": 60
-      }
-    },
-    {
-      category: "NATURE & ANIMALS",
-      question: "Name a species of bear.",
-      bestExample: "Spectacled Bear or Sun Bear",
-      answers: {
-        "polar": 10, "polar bear": 10, "grizzly": 10, "grizzly bear": 10,
-        "black": 10, "black bear": 10, "brown": 10, "brown bear": 10,
-        "panda": 10, "giant panda": 10, "koala": 0,
-        "sun bear": 60, "sun": 60, "sloth bear": 85, "sloth": 85,
-        "spectacled bear": 85, "spectacled": 85, "andean bear": 100, "andean": 100,
-        "asiatic black bear": 85, "moon bear": 85, "kodiak": 60, "kodiak bear": 60,
-        "spirit bear": 100, "kermode": 100, "kermode bear": 100, "gobi bear": 100
-      }
-    },
-    {
-      category: "SCIENCE",
-      question: "Name a chemical element with a 1-letter symbol.",
-      bestExample: "Yttrium (Y) or Vanadium (V)",
-      answers: {
-        "hydrogen": 10, "oxygen": 10, "carbon": 10, "nitrogen": 10,
-        "potassium": 30, "sulfur": 30, "sulphur": 30, "fluorine": 30,
-        "iodine": 60, "uranium": 30, "boron": 60, "phosphorus": 60,
-        "tungsten": 85, "vanadium": 85, "yttrium": 100
-      }
-    },
-    {
-      category: "POP CULTURE",
-      question: "Name an original Avenger from the 2012 Marvel film.",
-      bestExample: "Clint Barton / Hawkeye",
-      answers: {
-        "iron man": 10, "tony stark": 10, "captain america": 10, "steve rogers": 10,
-        "thor": 10, "hulk": 10, "bruce banner": 10, "black widow": 30,
-        "natasha romanoff": 30, "hawkeye": 60, "clint barton": 85
-      }
-    },
-    {
-      category: "FOOD & DRINK",
-      question: "Name a variety of cheese.",
-      bestExample: "Mimolette or Halloumi",
-      answers: {
-        "cheddar": 10, "mozzarella": 10, "parmesan": 10, "swiss": 10,
-        "brie": 30, "gouda": 30, "feta": 30, "provolone": 30, "american": 10,
-        "blue": 30, "gorgonzola": 60, "camembert": 60, "gruyere": 60,
-        "manchego": 60, "havarti": 60, "muenster": 60, "ricotta": 30,
-        "mascarpone": 60, "halloumi": 85, "paneer": 60, "roquefort": 85,
-        "stilton": 85, "burrata": 60, "comte": 85, "mimolette": 100,
-        "epoisses": 100, "taleggio": 100, "raclette": 85, "jarlsberg": 85
-      }
-    },
-    {
-      category: "SPORTS",
-      question: "Name a winter Olympic sport.",
-      bestExample: "Skeleton or Biathlon",
-      answers: {
-        "skiing": 10, "snowboarding": 10, "ice hockey": 10, "hockey": 10,
-        "figure skating": 10, "speed skating": 30, "curling": 30,
-        "bobsled": 30, "bobsleigh": 30, "luge": 60, "skeleton": 85,
-        "biathlon": 85, "ski jumping": 60, "nordic combined": 100,
-        "cross country skiing": 30, "alpine skiing": 30, "freestyle skiing": 60
-      }
-    },
-    {
-      category: "MUSIC",
-      question: "Name a stringed orchestral instrument.",
-      bestExample: "Double Bass or Viola",
-      answers: {
-        "violin": 10, "cello": 10, "violoncello": 85, "viola": 60,
-        "double bass": 60, "upright bass": 60, "contrabass": 85, "harp": 30
+  // 3. FETCH STRUGGLEYANG/KRILLION-DATASET FROM GITHUB
+  var DATASET_URL = 'https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_dives.json';
+  var ALL_DIVES = [];
+  var ACTIVE_PROMPTS = [];
+
+  var TIER_POINTS = {
+    'One in a Krillion': 100,
+    'Deep cut': 85,
+    'Deep Cut': 85,
+    'Rare': 60,
+    'Schooler': 30,
+    'Too Clever': 15,
+    'Too clever': 15,
+    'Plankton': 10
+  };
+
+  function normalizeText(str) {
+    return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function buildPromptFromDataset(rawPrompt, diveMeta) {
+    var answerMap = {};
+    var gems = [];
+    var tiers = rawPrompt.tiers || [];
+    for (var t = 0; t < tiers.length; t++) {
+      var tierObj = tiers[t];
+      var pts = TIER_POINTS[tierObj.name] || 30;
+      var picks = tierObj.picks || [];
+      for (var p = 0; p < picks.length; p++) {
+        var norm = normalizeText(picks[p]);
+        if (norm) answerMap[norm] = pts;
+        if (pts >= 85 && gems.length < 3) gems.push(picks[p]);
       }
     }
-  ];
+    return {
+      category: 'DIVE #' + diveMeta.n + ' (' + diveMeta.date + ')',
+      question: rawPrompt.q,
+      bestExample: gems.length ? gems.join(', ') : 'Any rare valid pick',
+      answers: answerMap
+    };
+  }
 
-  let currentRound = 0, totalPoints = 0, timeLeft = 25, timerInterval = null, history = [];
+  function loadDataset() {
+    fetch(DATASET_URL)
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(dives) {
+        ALL_DIVES = dives;
+        var sel = document.getElementById('diveSelect');
+        sel.innerHTML = '';
+        for (var i = 0; i < dives.length; i++) {
+          var opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = 'Dive #' + dives[i].n + ' — ' + dives[i].date;
+          sel.appendChild(opt);
+        }
+        sel.disabled = false;
+        document.getElementById('startBtn').disabled = false;
+        document.getElementById('repoStatusText').innerHTML =
+          'Loaded <strong>' + dives.length + ' dives</strong> from StruggleYang/krillion-dataset!<br>Select a dive below and sink as deep as possible.';
+      })
+      .catch(function() {
+        document.getElementById('repoStatusText').textContent =
+          'Could not reach GitHub dataset. Check internet connection and refresh.';
+      });
+  }
+  loadDataset();
+  var currentRound = 0, totalPoints = 0, timeLeft = 25, timerInterval = null, historyList = [];
+
+  function pickRandomDive() {
+    if (!ALL_DIVES.length) return;
+    var sel = document.getElementById('diveSelect');
+    sel.selectedIndex = Math.floor(Math.random() * ALL_DIVES.length);
+    if (!document.getElementById('startScreen').classList.contains('hidden')) return;
+    closeModal('roundModal');
+    closeModal('endModal');
+    startGame();
+  }
 
   function startGame() {
-    currentRound = 0; totalPoints = 0; history = [];
+    if (!ALL_DIVES.length) return;
+    var idx = parseInt(document.getElementById('diveSelect').value, 10) || 0;
+    var chosenDive = ALL_DIVES[idx];
+    ACTIVE_PROMPTS = chosenDive.prompts.map(function(p) {
+      return buildPromptFromDataset(p, chosenDive);
+    });
+
+    currentRound = 0;
+    totalPoints = 0;
+    historyList = [];
     updateDepthUI(0);
     document.getElementById('startScreen').classList.add('hidden');
     document.getElementById('gameScreen').classList.remove('hidden');
@@ -489,43 +467,46 @@
   }
 
   function loadRound() {
-    if (currentRound >= PROMPTS.length) { endGame(); return; }
-    const item = PROMPTS[currentRound];
-    document.getElementById('roundIndicator').textContent = `PROMPT ${currentRound + 1} / ${PROMPTS.length}`;
+    if (currentRound >= ACTIVE_PROMPTS.length) { endGame(); return; }
+    var item = ACTIVE_PROMPTS[currentRound];
+    document.getElementById('roundIndicator').textContent = 'PROMPT ' + (currentRound + 1) + ' / ' + ACTIVE_PROMPTS.length;
     document.getElementById('categoryTag').textContent = item.category;
     document.getElementById('promptText').textContent = item.question;
-    document.getElementById('feedbackMsg').textContent = "";
-    const input = document.getElementById('answerInput');
-    input.value = ""; input.disabled = false; input.focus();
+    document.getElementById('feedbackMsg').textContent = '';
+    var input = document.getElementById('answerInput');
+    input.value = '';
+    input.disabled = false;
+    input.focus();
 
     timeLeft = 25;
     updateTimerDisplay();
     clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
+    timerInterval = setInterval(function() {
       timeLeft--;
       updateTimerDisplay();
-      if (timeLeft <= 0) { clearInterval(timerInterval); scoreAnswer("", true); }
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        scoreAnswer('', true, 0);
+      }
     }, 1000);
   }
 
   function updateTimerDisplay() {
-    const el = document.getElementById('timerDisplay');
-    el.textContent = `${timeLeft}s`;
+    var el = document.getElementById('timerDisplay');
+    el.textContent = timeLeft + 's';
     el.classList.toggle('urgent', timeLeft <= 7);
   }
 
   function handleAnswerSubmit(e) {
     e.preventDefault();
-    const raw = document.getElementById('answerInput').value.trim();
+    var raw = document.getElementById('answerInput').value.trim();
     if (!raw) return;
-    const item = PROMPTS[currentRound];
-    const normalized = raw.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+    var item = ACTIVE_PROMPTS[currentRound];
+    var normalized = normalizeText(raw);
 
-    if (!(normalized in item.answers) || item.answers[normalized] === 0) {
+    if (!(normalized in item.answers)) {
       document.getElementById('feedbackMsg').textContent =
-        item.answers[normalized] === 0
-          ? `"${raw}" is a common trap—not valid! Try again!`
-          : `"${raw}" wasn't recognized. Check spelling or try another!`;
+        '"' + raw + '" is not in the dataset sample picks for this prompt—try another!';
       return;
     }
     clearInterval(timerInterval);
@@ -533,80 +514,110 @@
   }
 
   function getTierMeta(pts) {
-    if (pts === 100) return { label: "🦐 ONE IN A PLANKTONIC", cls: "tier-100", emoji: "🟨" };
-    if (pts >= 85)  return { label: "🦑 DEEP CUT", cls: "tier-85", emoji: "🟪" };
-    if (pts >= 60)  return { label: "🪼 TWILIGHT DIVER", cls: "tier-60", emoji: "🟦" };
-    if (pts >= 30)  return { label: "🐠 REEF SWIMMER", cls: "tier-30", emoji: "🟩" };
-    if (pts >= 10)  return { label: "🐟 SURFACE MINNOW", cls: "tier-10", emoji: "⬜" };
-    return { label: "💨 TIME EXPIRED", cls: "tier-0", emoji: "⬛" };
+    if (pts === 100) return { label: '🦐 ONE IN A KRILLION', cls: 'tier-100', emoji: '🟨' };
+    if (pts >= 85)  return { label: '🦑 DEEP CUT', cls: 'tier-85', emoji: '🟪' };
+    if (pts >= 60)  return { label: '🪼 RARE', cls: 'tier-60', emoji: '🟦' };
+    if (pts >= 30)  return { label: '🐠 SCHOOLER', cls: 'tier-30', emoji: '🟩' };
+    if (pts >= 15)  return { label: '🐡 TOO CLEVER', cls: 'tier-15', emoji: '⬜' };
+    if (pts >= 10)  return { label: '🐟 PLANKTON', cls: 'tier-10', emoji: '⬜' };
+    return { label: '💨 OUT OF AIR', cls: 'tier-0', emoji: '⬛' };
   }
 
-  function scoreAnswer(rawWord, timedOut, pts = 0) {
+  function scoreAnswer(rawWord, timedOut, pts) {
     document.getElementById('answerInput').disabled = true;
-    const item = PROMPTS[currentRound];
-    const tier = getTierMeta(pts);
-    const depthGained = pts * 10;
+    var item = ACTIVE_PROMPTS[currentRound];
+    var tier = getTierMeta(pts);
+    var depthGained = pts * 10;
 
     totalPoints += pts;
     updateDepthUI(totalPoints * 10);
 
-    history.push({ category: item.category, answer: timedOut ? "(No Answer)" : rawWord, depth: depthGained, emoji: tier.emoji });
+    var diver = document.getElementById('diverCanvas');
+    diver.classList.remove('plunging');
+    void diver.offsetWidth;
+    diver.classList.add('plunging');
 
-    document.getElementById('roundModalTitle').textContent = timedOut ? "OUT OF AIR!" : "DIVE RECORDED!";
-    document.getElementById('roundSubmittedWord').textContent = timedOut ? "Time ran out" : `"${rawWord.toUpperCase()}"`;
-    const badge = document.getElementById('roundTierBadge');
-    badge.textContent = `${tier.label} (+${depthGained}m)`;
-    badge.className = `tier-badge ${tier.cls}`;
+    historyList.push({
+      question: item.question,
+      answer: timedOut ? '(No Answer)' : rawWord,
+      depth: depthGained,
+      emoji: tier.emoji
+    });
 
-    document.getElementById('roundExplanation').innerHTML = `Top-tier deep cut example: <strong>${item.bestExample}</strong>`;
-    document.getElementById('nextPromptBtn').textContent = currentRound + 1 >= PROMPTS.length ? "SEE FINAL DEPTH ▶" : "NEXT PROMPT ▶";
+    document.getElementById('roundModalTitle').textContent = timedOut ? 'OUT OF AIR!' : 'DIVE RECORDED!';
+    document.getElementById('roundSubmittedWord').textContent = timedOut ? 'Time ran out' : '"' + rawWord.toUpperCase() + '"';
+    var badge = document.getElementById('roundTierBadge');
+    badge.textContent = tier.label + ' (+' + depthGained + 'm)';
+    badge.className = 'tier-badge ' + tier.cls;
+
+    document.getElementById('roundExplanation').innerHTML =
+      'Dataset Deep Cut gems: <strong>' + item.bestExample + '</strong>';
+    document.getElementById('nextPromptBtn').textContent =
+      currentRound + 1 >= ACTIVE_PROMPTS.length ? 'SEE FINAL DEPTH ▶' : 'NEXT PROMPT ▶';
     openModal('roundModal');
   }
 
   function nextRound() { closeModal('roundModal'); currentRound++; loadRound(); }
 
   function updateDepthUI(depthMeters) {
-    document.getElementById('depthDisplay').textContent = `${depthMeters.toLocaleString()}m`;
-    document.getElementById('depthBar').style.width = `${Math.min(100, (depthMeters / 7000) * 100)}%`;
+    document.getElementById('depthDisplay').textContent = depthMeters.toLocaleString() + 'm';
+    document.getElementById('depthBar').style.width = Math.min(100, (depthMeters / 7000) * 100) + '%';
 
-    const zoneEl = document.getElementById('zoneDisplay');
+    var zoneEl = document.getElementById('zoneDisplay');
     if (depthMeters < 1000) {
-      zoneEl.textContent = "🌊 Sunlight Zone";
-      document.body.style.background = "linear-gradient(180deg, #0ea5e9 0%, #0369a1 50%, #082f49 100%)";
+      zoneEl.textContent = '🌊 Sunlight Zone';
+      document.body.style.background = 'linear-gradient(180deg, #0ea5e9 0%, #0369a1 50%, #082f49 100%)';
     } else if (depthMeters < 3000) {
-      zoneEl.textContent = "🌑 Twilight Zone";
-      document.body.style.background = "linear-gradient(180deg, #0369a1 0%, #082f49 60%, #020617 100%)";
+      zoneEl.textContent = '🌑 Twilight Zone';
+      document.body.style.background = 'linear-gradient(180deg, #0369a1 0%, #082f49 60%, #020617 100%)';
     } else if (depthMeters < 5000) {
-      zoneEl.textContent = "🌌 Midnight Zone";
-      document.body.style.background = "linear-gradient(180deg, #082f49 0%, #041224 60%, #020617 100%)";
+      zoneEl.textContent = '🌌 Midnight Zone';
+      document.body.style.background = 'linear-gradient(180deg, #082f49 0%, #041224 60%, #020617 100%)';
     } else {
-      zoneEl.textContent = "🌋 Hadal Trench";
-      document.body.style.background = "linear-gradient(180deg, #041224 0%, #020617 100%)";
+      zoneEl.textContent = '🌋 Hadal Trench';
+      document.body.style.background = 'linear-gradient(180deg, #041224 0%, #020617 100%)';
     }
   }
 
   function endGame() {
     document.getElementById('gameScreen').classList.add('hidden');
-    const finalMeters = totalPoints * 10;
-    document.getElementById('finalDepthText').textContent = `${finalMeters.toLocaleString()}m / 7,000m`;
+    var finalMeters = totalPoints * 10;
+    document.getElementById('finalDepthText').textContent = finalMeters.toLocaleString() + 'm / 7,000m';
 
-    let rank = "Surface Plankton";
-    if (finalMeters >= 6000) rank = "🏆 Abyssal Leviathan";
-    else if (finalMeters >= 4500) rank = "🦑 Trench Explorer";
-    else if (finalMeters >= 2500) rank = "🪼 Deep Sea Diver";
+    var rank = 'Surface Plankton';
+    if (finalMeters >= 6000) rank = '🏆 Abyssal Leviathan';
+    else if (finalMeters >= 4500) rank = '🦑 Trench Explorer';
+    else if (finalMeters >= 2500) rank = '🪼 Deep Sea Diver';
     document.getElementById('finalRankText').textContent = rank;
 
-document.getElementById('summaryList').innerHTML = history.map((h, i) => <div class="summary-item"> <span>${h.emoji} <strong>${i + 1}. ${h.category}</strong>: ${h.answer}</span> <span style="color: var(--accent-gold); font-weight: bold;">+${h.depth}m</span> </div>).join('');
-openModal('endModal');
-}
-function copyShareResult() {
-const finalMeters = totalPoints * 10;
-const grid = history.map(h => h.emoji).join('');
-const shareText = 🦐 PLANKTONIC Dive: ${finalMeters.toLocaleString()}m / 7,000m\n${grid}\nPlay at: ${window.location.href};
-navigator.clipboard.writeText(shareText).then(() => {
-document.getElementById('copyStatus').textContent = "Copied result to clipboard!";
-});
-}
-function resetGame() { closeModal('endModal'); document.getElementById('copyStatus').textContent = ""; startGame(); }
-function openModal(id) { document.getElementById(id).classList.add('active'); }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    var html = '';
+    for (var i = 0; i < historyList.length; i++) {
+      var h = historyList[i];
+      html += '<div class="summary-item"><span>' + h.emoji + ' <strong>Q' + (i + 1) + ':</strong> ' + h.answer + '</span><span style="color: var(--accent-gold); font-weight: bold;">+' + h.depth + 'm</span></div>';
+    }
+    document.getElementById('summaryList').innerHTML = html;
+    openModal('endModal');
+  }
+
+  function copyShareResult() {
+    var finalMeters = totalPoints * 10;
+    var grid = historyList.map(function(h) { return h.emoji; }).join('');
+    var shareText = '🦐 PLANKTONIC Dive: ' + finalMeters.toLocaleString() + 'm / 7,000m\n' + grid + '\nPlay at: ' + window.location.href;
+    navigator.clipboard.writeText(shareText).then(function() {
+      document.getElementById('copyStatus').textContent = 'Copied result to clipboard!';
+    });
+  }
+
+  function resetGame() {
+    closeModal('endModal');
+    document.getElementById('copyStatus').textContent = '';
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+    updateDepthUI(0);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+</script>
+</body>
+</html>
