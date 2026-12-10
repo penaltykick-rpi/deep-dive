@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEEP DIVE // Krillion Arcade</title>
+  <title>DEEP DIVE // Pixel Krillion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --panel-bg: #082032;
+      --panel-bg: #071b2e;
       --panel-border: #38bdf8;
-      --panel-shadow: #010a12;
-      --accent: #38bdf8;
+      --panel-shadow: #010912;
       --gold: #facc15;
       --mint: #4ade80;
       --coral: #f87171;
@@ -80,13 +79,13 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: #e0f2fe;
       text-shadow: 3px 3px 0px #020617;
     }
 
     .pixel-box {
-      background: rgba(8, 32, 50, 0.93);
+      background: rgba(7, 27, 46, 0.93);
       border: 4px solid var(--panel-border);
       box-shadow:
         0 0 0 4px var(--panel-shadow),
@@ -105,7 +104,7 @@
       border: 3px solid #7dd3fc;
       background: #0c4a6e;
       color: #e0f2fe;
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       cursor: pointer;
       box-shadow: 3px 3px 0px #020617;
       transition: transform 0.05s steps(2);
@@ -154,13 +153,13 @@
     }
 
     .zone-title {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--gold);
       margin-bottom: 6px;
     }
 
     .zone-sub {
-      font-size: 0.52rem;
+      font-size: 0.5rem;
       color: #94a3b8;
     }
 
@@ -186,7 +185,7 @@
     }
 
     .stat-val {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #fff;
     }
 
@@ -233,21 +232,21 @@
 
     .category-tag {
       display: inline-block;
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       color: var(--gold);
       background: #04121e;
       border: 2px solid var(--gold);
       padding: 5px 8px;
     }
 
-    .accepted-tag {
+    .attempts-tag {
       font-size: 0.52rem;
       color: #7dd3fc;
     }
 
     #prompt-text {
       margin: 0 0 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.65;
       color: #ffffff;
       text-shadow: 2px 2px 0px #020617;
@@ -255,7 +254,7 @@
 
     .sub-hint {
       margin: 0 0 14px;
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       line-height: 1.65;
       color: #bae6fd;
     }
@@ -305,6 +304,22 @@
       cursor: not-allowed;
     }
 
+    .retry-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(248, 113, 113, 0.14);
+      border: 2px solid var(--coral);
+      color: #fecaca;
+      font-size: 0.54rem;
+      line-height: 1.6;
+    }
+
+    .tried-list {
+      margin-top: 8px;
+      font-size: 0.5rem;
+      color: #94a3b8;
+    }
+
     .result-card {
       margin-top: 16px;
       padding: 14px;
@@ -347,7 +362,7 @@
     .t-0 { color: var(--coral); background: rgba(248, 113, 113, 0.16); }
 
     #result-main {
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       line-height: 1.65;
     }
 
@@ -399,7 +414,7 @@
       background: #04121e;
       border: 2px solid #1e3a8a;
       margin-bottom: 8px;
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       line-height: 1.55;
     }
 
@@ -487,18 +502,23 @@
 
       <div class="meta-row">
         <span id="category-tag" class="category-tag">LOADING CSV...</span>
-        <span id="accepted-count-tag" class="accepted-tag"></span>
+        <span id="attempts-tag" class="attempts-tag">ATTEMPTS: 0</span>
       </div>
 
       <h2 id="prompt-text">Reading krillion_answers.csv...</h2>
       <p class="sub-hint">
-        Tiers: Plankton (10) · Too Clever (15) · Schooler (30) · Rare (60) · Deep cut (85) · One in a Krillion (100).
+        KEEP TRYING WHILE TIME RUNS! YOUR FIRST ACCEPTED ANSWER LOCKS IN THE ROUND.
       </p>
 
       <form id="answer-form">
-        <input id="guess-input" type="text" placeholder="TYPE YOUR ANSWER..." autocomplete="off" required />
-        <button id="submit-btn" class="dive-submit-btn" type="submit">DIVE!</button>
+        <input id="guess-input" type="text" placeholder="TYPE AN ANSWER & TRY..." autocomplete="off" required />
+        <button id="submit-btn" class="dive-submit-btn" type="submit">TRY</button>
       </form>
+
+      <div id="retry-banner" class="retry-banner hidden">
+        <div id="retry-msg">NOT ACCEPTED — TRY ANOTHER ANSWER!</div>
+        <div id="tried-list" class="tried-list"></div>
+      </div>
 
       <div id="result-card" class="result-card hidden">
         <span id="tier-badge" class="tier-badge">TIER</span>
@@ -536,6 +556,7 @@
     let fishes = [];
     let subBoostFrames = 0;
     let tick = 0;
+    let depthMeters = 0;
 
     function resizeOcean() {
       const scale = 4;
@@ -584,8 +605,6 @@
       C: "#7dd3fc",
       G: "#94a3b8"
     };
-
-    let depthMeters = 0;
 
     function drawSubmarine() {
       sCtx.clearRect(0, 0, 48, 24);
@@ -679,12 +698,26 @@
     animateOcean();
 
     // ==========================================================
-    // 2. PROPER RFC-4180 CSV PARSER FOR krillion_answers.csv
-    // Columns: dive_number,date,prompt_number,prompt,
-    // accepted_answers,tier,points,answer
+    // 2. CSV PARSER + CUSTOM BONUS ANSWERS FOR COMMON MISSES
+    // Add any extra answers you want here:
+    // "normalized prompt substring": { "answer": { points, tier } }
     // ==========================================================
     const CSV_URL =
       "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_answers.csv";
+
+    const CUSTOM_BONUS_ANSWERS = {
+      "cars": {
+        "lightning mcqueen": { points: 10, tier: "Plankton" },
+        "mater": { points: 10, tier: "Plankton" },
+        "doc hudson": { points: 30, tier: "Schooler" },
+        "sally": { points: 30, tier: "Schooler" },
+        "luigi": { points: 60, tier: "Rare" },
+        "guido": { points: 60, tier: "Rare" },
+        "fillmore": { points: 85, tier: "Deep cut" },
+        "chick hicks": { points: 85, tier: "Deep cut" },
+        "francesco bernoulli": { points: 100, tier: "One in a Krillion" }
+      }
+    };
 
     const FALLBACK_PROMPTS = [
       {
@@ -692,14 +725,15 @@
         date: "BACKUP",
         promptNumber: 1,
         prompt: "Name a planet in our solar system",
-        acceptedAnswers: 8,
         answers: {
-          earth: { points: 10, tier: "Plankton" },
-          mars: { points: 15, tier: "Too Clever" },
-          jupiter: { points: 30, tier: "Schooler" },
-          venus: { points: 60, tier: "Rare" },
-          neptune: { points: 85, tier: "Deep cut" },
-          uranus: { points: 100, tier: "One in a Krillion" }
+          earth: { points: 10, tier: "Plankton", displayAnswer: "earth" },
+          mars: { points: 15, tier: "Too Clever", displayAnswer: "mars" },
+          jupiter: { points: 30, tier: "Schooler", displayAnswer: "jupiter" },
+          saturn: { points: 30, tier: "Schooler", displayAnswer: "saturn" },
+          venus: { points: 60, tier: "Rare", displayAnswer: "venus" },
+          mercury: { points: 60, tier: "Rare", displayAnswer: "mercury" },
+          neptune: { points: 85, tier: "Deep cut", displayAnswer: "neptune" },
+          uranus: { points: 100, tier: "One in a Krillion", displayAnswer: "uranus" }
         }
       },
       {
@@ -707,13 +741,14 @@
         date: "BACKUP",
         promptNumber: 2,
         prompt: "Name a noble gas on the periodic table",
-        acceptedAnswers: 7,
         answers: {
-          helium: { points: 15, tier: "Too Clever" },
-          neon: { points: 30, tier: "Schooler" },
-          argon: { points: 60, tier: "Rare" },
-          xenon: { points: 85, tier: "Deep cut" },
-          oganesson: { points: 100, tier: "One in a Krillion" }
+          helium: { points: 15, tier: "Too Clever", displayAnswer: "helium" },
+          neon: { points: 30, tier: "Schooler", displayAnswer: "neon" },
+          argon: { points: 60, tier: "Rare", displayAnswer: "argon" },
+          krypton: { points: 60, tier: "Rare", displayAnswer: "krypton" },
+          xenon: { points: 85, tier: "Deep cut", displayAnswer: "xenon" },
+          radon: { points: 85, tier: "Deep cut", displayAnswer: "radon" },
+          oganesson: { points: 100, tier: "One in a Krillion", displayAnswer: "oganesson" }
         }
       }
     ];
@@ -723,8 +758,6 @@
       let row = [];
       let field = "";
       let inQuotes = false;
-
-      // Strip UTF-8 BOM if present
       const cleanText = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 
       for (let i = 0; i < cleanText.length; i++) {
@@ -751,9 +784,7 @@
             rows.push(row);
             row = [];
             field = "";
-          } else if (ch === "\r") {
-            // ignore CR; handle CRLF cleanly
-          } else {
+          } else if (ch !== "\r") {
             field += ch;
           }
         }
@@ -791,6 +822,24 @@
         .trim();
     }
 
+    function mergeCustomAnswers(entry) {
+      const pLower = entry.prompt.toLowerCase();
+      for (const [topicKey, extraMap] of Object.entries(CUSTOM_BONUS_ANSWERS)) {
+        if (pLower.includes(topicKey)) {
+          for (const [ansRaw, info] of Object.entries(extraMap)) {
+            const norm = normalizeAnswer(ansRaw);
+            if (norm && !entry.answers[norm]) {
+              entry.answers[norm] = {
+                points: info.points,
+                tier: info.tier,
+                displayAnswer: ansRaw
+              };
+            }
+          }
+        }
+      }
+    }
+
     function buildPromptsFromCSVRecords(records) {
       const promptMap = new Map();
 
@@ -799,7 +848,6 @@
         const date = rec.date || "";
         const promptNum = Number(rec.prompt_number) || 1;
         const promptText = rec.prompt || "";
-        const acceptedTotal = Number(rec.accepted_answers) || 0;
         const tierName = rec.tier || "Plankton";
         const pts = Number(rec.points) || 0;
         const rawAns = rec.answer || "";
@@ -813,16 +861,11 @@
             date,
             promptNumber: promptNum,
             prompt: promptText,
-            acceptedAnswers: acceptedTotal,
             answers: {}
           });
         }
 
         const entry = promptMap.get(key);
-        if (acceptedTotal > entry.acceptedAnswers) {
-          entry.acceptedAnswers = acceptedTotal;
-        }
-
         const normAns = normalizeAnswer(rawAns);
         if (normAns) {
           const existing = entry.answers[normAns];
@@ -836,16 +879,18 @@
         }
       }
 
-      return Array.from(promptMap.values()).filter(
+      const list = Array.from(promptMap.values()).filter(
         (p) => Object.keys(p.answers).length > 0
       );
+      list.forEach(mergeCustomAnswers);
+      return list;
     }
 
     // ==========================================================
-    // 3. GAME STATE & KRILLION RULES
+    // 3. GAME STATE (RETRY UNTIL FIRST ACCEPTED ANSWER)
     // ==========================================================
     let promptPool = [...FALLBACK_PROMPTS];
-    let mode = "dive"; // "dive" (7 random rounds) or "endless"
+    let mode = "dive";
     let timerEnabled = true;
     let soundEnabled = true;
     let round = 1;
@@ -853,9 +898,12 @@
     let bestDepth = Number(localStorage.getItem("deep_dive_best_m") || 0);
     let timeLeft = 25;
     let timerInterval = null;
+    let roundLocked = false;
     let currentPrompt = null;
     let usedIndices = new Set();
     let diveHistory = [];
+    let attemptsThisRound = 0;
+    let triedWrongGuesses = [];
 
     const gamePanel = document.getElementById("game-panel");
     const summaryPanel = document.getElementById("summary-panel");
@@ -868,11 +916,14 @@
     const timerValEl = document.getElementById("timer-val");
     const timerBarEl = document.getElementById("timer-bar");
     const categoryTagEl = document.getElementById("category-tag");
-    const acceptedCountTagEl = document.getElementById("accepted-count-tag");
+    const attemptsTagEl = document.getElementById("attempts-tag");
     const promptTextEl = document.getElementById("prompt-text");
     const answerForm = document.getElementById("answer-form");
     const guessInput = document.getElementById("guess-input");
     const submitBtn = document.getElementById("submit-btn");
+    const retryBanner = document.getElementById("retry-banner");
+    const retryMsgEl = document.getElementById("retry-msg");
+    const triedListEl = document.getElementById("tried-list");
     const resultCard = document.getElementById("result-card");
     const tierBadge = document.getElementById("tier-badge");
     const resultMain = document.getElementById("result-main");
@@ -946,7 +997,7 @@
         return answersObj[clean];
       }
 
-      // Check word-by-word match for multi-word answers (e.g., "mcqueen" -> "lightning mcqueen")
+      // Word-subset match for multi-word names (e.g. "mcqueen" -> "lightning mcqueen")
       const guessTokens = clean.split(" ").filter(Boolean);
       if (guessTokens.length > 0) {
         let best = null;
@@ -986,19 +1037,22 @@
     function startRound() {
       clearInterval(timerInterval);
       currentPrompt = pickNextPrompt();
+      roundLocked = false;
+      attemptsThisRound = 0;
+      triedWrongGuesses = [];
 
       roundValEl.textContent = mode === "dive" ? `${round}/${MAX_DIVE_ROUNDS}` : `${round}`;
       categoryTagEl.textContent = currentPrompt.date
         ? `DIVE #${currentPrompt.diveNumber} // ${currentPrompt.date} // Q${currentPrompt.promptNumber}`
         : "KRILLION CSV";
-      acceptedCountTagEl.textContent = currentPrompt.acceptedAnswers > 0
-        ? `${currentPrompt.acceptedAnswers} ACCEPTED ON SHEET`
-        : "";
+      attemptsTagEl.textContent = "ATTEMPTS: 0";
       promptTextEl.textContent = currentPrompt.prompt;
 
       guessInput.value = "";
       guessInput.disabled = false;
       submitBtn.disabled = false;
+      retryBanner.classList.add("hidden");
+      triedListEl.textContent = "";
       resultCard.classList.add("hidden");
       nextBtn.classList.add("hidden");
       guessInput.focus();
@@ -1014,8 +1068,7 @@
             playChiptune([[880, 0.06]]);
           }
           if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            evaluateGuess("");
+            lockRoundWithMatch(null, true);
           }
         }, 1000);
       } else {
@@ -1032,13 +1085,15 @@
       timerBarEl.classList.toggle("low", timeLeft <= 7);
     }
 
-    function evaluateGuess(rawInput) {
+    function lockRoundWithMatch(match, isTimeout) {
+      if (roundLocked) return;
+      roundLocked = true;
       clearInterval(timerInterval);
+
       guessInput.disabled = true;
       submitBtn.disabled = true;
+      retryBanner.classList.add("hidden");
 
-      const clean = normalizeAnswer(rawInput);
-      const match = lookupAnswer(currentPrompt.answers, clean);
       const pts = match ? match.points : 0;
       const meters = pts * 10;
       const oldDepth = depthMeters;
@@ -1063,19 +1118,18 @@
           playChiptune([[440, 0.09], [660, 0.16]]);
         }
         tierBadge.textContent = `${match.tier.toUpperCase()} (${pts} PTS)`;
-        resultMain.innerHTML = `"${match.displayAnswer.toUpperCase()}" -> <strong>+${meters}m</strong> DIVE!`;
+        resultMain.innerHTML = `LOCKED IN: "<strong>${match.displayAnswer.toUpperCase()}</strong>" -> <strong>+${meters}m</strong> DIVE!`;
       } else {
         gamePanel.classList.remove("shake");
         void gamePanel.offsetWidth;
         gamePanel.classList.add("shake");
         playChiptune([[220, 0.12], [146, 0.22]]);
-        tierBadge.textContent = "NO MATCH (0 PTS)";
-        resultMain.innerHTML = clean
-          ? `"${clean.toUpperCase()}" NOT FOUND IN SAMPLED CSV PICKS (+0m)`
-          : `TIME EXPIRED (+0m)`;
+        tierBadge.textContent = isTimeout ? "TIME UP (0 PTS)" : "NO MATCH (0 PTS)";
+        resultMain.innerHTML = isTimeout
+          ? `CLOCK HIT ZERO BEFORE AN ACCEPTED ANSWER (+0m).`
+          : `NO ACCEPTED ANSWER FOUND (+0m).`;
       }
 
-      // Group sample answers by tier from highest points to lowest
       const byTier = new Map();
       for (const info of Object.values(currentPrompt.answers)) {
         const key = `${info.points}__${info.tier}`;
@@ -1103,10 +1157,42 @@
       }
 
       diveHistory.push({
-        guess: clean ? clean.toUpperCase() : "(TIMEOUT)",
+        guess: match ? match.displayAnswer.toUpperCase() : "(NONE)",
         tierLabel: match ? `${match.tier} (${pts}pt)` : "Miss",
         meters
       });
+    }
+
+    function handleAttempt(rawInput) {
+      if (roundLocked) return;
+      const clean = normalizeAnswer(rawInput);
+      if (!clean) return;
+
+      attemptsThisRound += 1;
+      attemptsTagEl.textContent = `ATTEMPTS: ${attemptsThisRound}`;
+
+      const match = lookupAnswer(currentPrompt.answers, clean);
+
+      if (match && match.points > 0) {
+        // First accepted answer wins and locks the round!
+        lockRoundWithMatch(match, false);
+      } else {
+        // Not accepted -> let player keep trying while clock runs!
+        if (!triedWrongGuesses.includes(clean)) {
+          triedWrongGuesses.push(clean);
+        }
+        gamePanel.classList.remove("shake");
+        void gamePanel.offsetWidth;
+        gamePanel.classList.add("shake");
+        playChiptune([[200, 0.09]]);
+
+        retryBanner.classList.remove("hidden");
+        retryMsgEl.textContent = `"${clean.toUpperCase()}" NOT ACCEPTED — TRY ANOTHER!`;
+        triedListEl.textContent = `TRIED: ${triedWrongGuesses.join(", ")}`;
+
+        guessInput.value = "";
+        guessInput.focus();
+      }
     }
 
     function showSummary() {
@@ -1158,9 +1244,9 @@
 
         if (parsedPrompts.length > 0) {
           promptPool = parsedPrompts;
-          poolCountEl.textContent = `${promptPool.length} PROMPTS FROM KRILLION_ANSWERS.CSV`;
+          poolCountEl.textContent = `${promptPool.length} PROMPTS + BONUS ANSWERS`;
         } else {
-          poolCountEl.textContent = `${promptPool.length} BACKUP PROMPTS (EMPTY CSV)`;
+          poolCountEl.textContent = `${promptPool.length} BACKUP PROMPTS`;
         }
       } catch (err) {
         poolCountEl.textContent = `${promptPool.length} BACKUP PROMPTS (OFFLINE/BLOCKED)`;
@@ -1170,7 +1256,7 @@
 
     answerForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      evaluateGuess(guessInput.value);
+      handleAttempt(guessInput.value);
     });
 
     nextBtn.addEventListener("click", () => {
@@ -1199,8 +1285,17 @@
         timerValEl.textContent = "INF";
         timerBarEl.style.width = "100%";
         timerBarEl.classList.remove("low");
-      } else if (!guessInput.disabled) {
-        startRound();
+      } else if (!roundLocked) {
+        timerInterval = setInterval(() => {
+          timeLeft -= 1;
+          updateTimerUI();
+          if (timeLeft <= 5 && timeLeft > 0) {
+            playChiptune([[880, 0.06]]);
+          }
+          if (timeLeft <= 0) {
+            lockRoundWithMatch(null, true);
+          }
+        }, 1000);
       }
     });
 
