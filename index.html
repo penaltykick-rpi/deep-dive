@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEEP DIVE // Trench Edition</title>
+  <title>DEEP DIVE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --blue-soft: #6b9ef5;
-      --blue-mid: #3b6998;
-      --blue-deep: #1b365d;
-      --berry-muted: #a64d63;
-      --berry-soft: #c97389;
-      --plum-muted: #7c5c99;
-      --slate-dark: #060b16;
-      --panel-bg: rgba(8, 16, 32, 0.84);
-      --text-main: #edf2fa;
-      --text-dim: #97a9c4;
+      --bg-deep: #070d18;
+      --surface: rgba(13, 22, 38, 0.78);
+      --surface-elevated: #0e192d;
+      --border: rgba(148, 175, 214, 0.16);
+      --border-strong: rgba(148, 175, 214, 0.34);
+      --text: #f1f5fb;
+      --muted: #8fa2bf;
+      --accent-blue: #6b9eff;
+      --accent-indigo: #8d7bfa;
+      --accent-rose: #d97792;
     }
 
     * {
@@ -31,13 +31,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--slate-dark);
-      color: var(--text-main);
-      font-family: "Inter", system-ui, sans-serif;
-    }
-
-    .px-font {
-      font-family: "Press Start 2P", monospace;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     #dive-canvas {
@@ -48,11 +44,14 @@
       z-index: 0;
     }
 
+    /* Minimal Top Bar */
     .top-bar {
       position: fixed;
-      top: 14px;
-      left: 16px;
-      right: 16px;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 780px;
       z-index: 3;
       display: flex;
       justify-content: space-between;
@@ -65,421 +64,486 @@
       pointer-events: auto;
     }
 
-    .hud-strip {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .hud-pill {
-      background: rgba(7, 15, 30, 0.82);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(125, 169, 245, 0.28);
-      border-radius: 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
-      padding: 9px 14px;
-      font-size: 0.56rem;
-      color: var(--text-dim);
-      transition: border-color 0.25s ease, transform 0.2s ease;
-    }
-
-    .hud-pill strong {
-      color: #96bdfc;
-      margin-left: 4px;
-    }
-
-    .hud-pill.record-flash {
-      border-color: var(--berry-soft);
-      box-shadow: 0 0 24px rgba(166, 77, 99, 0.35);
-    }
-
-    .ctrl-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .px-btn {
-      background: rgba(10, 20, 40, 0.84);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(125, 169, 245, 0.22);
-      border-radius: 14px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
-      color: var(--text-dim);
-      padding: 9px 12px;
-      font-size: 0.5rem;
-      cursor: pointer;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .px-btn:hover:not(:disabled) {
-      border-color: rgba(150, 189, 252, 0.55);
-      color: var(--text-main);
-      transform: translateY(-1px);
-    }
-
-    .px-btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .px-btn.active {
-      background: linear-gradient(135deg, rgba(59, 105, 152, 0.58), rgba(166, 77, 99, 0.48));
-      border-color: rgba(150, 189, 252, 0.65);
-      color: #f8fafc;
-    }
-
-    .round-dock {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 3;
-      width: calc(100% - 32px);
-      max-width: 720px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(125, 169, 245, 0.3);
-      border-radius: 22px;
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      padding: 20px 22px;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
-    }
-
-    .round-dock.nudge {
-      animation: softNudge 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes softNudge {
-      0% { transform: translate(calc(-50% - 5px), 0); }
-      35% { transform: translate(calc(-50% + 5px), 0); }
-      70% { transform: translate(calc(-50% - 2px), 0); }
-      100% { transform: translate(-50%, 0); }
-    }
-
-    .prompt-line {
-      margin: 0 0 15px;
-      font-size: 0.78rem;
-      line-height: 1.65;
-      color: var(--text-main);
-    }
-
-    .guess-row {
+    .stats-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 18px;
     }
 
-    .revolving-timer {
-      position: relative;
-      flex-shrink: 0;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: conic-gradient(#7aa7f5 360deg, rgba(125, 169, 245, 0.14) 0deg);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
-    .revolving-timer::before {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      border-radius: 50%;
-      background: #081224;
-      border: 1px solid rgba(150, 189, 252, 0.2);
+    .stat-item strong {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
 
-    .revolving-timer span {
-      position: relative;
-      z-index: 1;
-      font-size: 0.54rem;
-      color: #dbeafe;
-      transition: color 0.25s ease;
+    .stat-item.depth strong {
+      color: var(--accent-blue);
     }
 
-    .revolving-timer.warning {
-      box-shadow: 0 8px 24px rgba(196, 115, 137, 0.42);
-      animation: calmPulse 0.9s ease-in-out infinite;
+    .stat-item.record strong {
+      color: var(--accent-rose);
     }
 
-    .revolving-timer.warning span {
-      color: #e89eb1;
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
     }
 
-    @keyframes calmPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
+    .chip-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    input[type="text"] {
+    .chip-btn:hover {
+      color: var(--text);
+      background: rgba(148, 175, 214, 0.08);
+    }
+
+    .chip-btn.active {
+      background: rgba(107, 158, 255, 0.16);
+      border-color: rgba(107, 158, 255, 0.36);
+      color: #c8dcff;
+    }
+
+    /* Main Prompt + Input Stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 24px 16px 34px;
+      pointer-events: none;
+    }
+
+    .prompt-card {
+      width: 100%;
+      max-width: 660px;
+      pointer-events: auto;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+
+    .prompt-card.nudge {
+      animation: cardNudge 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardNudge {
+      0% { transform: translateX(-5px); }
+      35% { transform: translateX(5px); }
+      70% { transform: translateX(-2px); }
+      100% { transform: translateX(0); }
+    }
+
+    .prompt-kicker {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .prompt-title {
+      margin: 0 0 18px;
+      font-size: clamp(1.15rem, 2.3vw, 1.45rem);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .answer-input {
       flex: 1;
       min-width: 0;
-      padding: 13px 15px;
-      border: 1px solid rgba(125, 169, 245, 0.28);
+      height: 48px;
+      padding: 0 16px;
       border-radius: 14px;
-      background: rgba(5, 11, 22, 0.82);
-      color: var(--text-main);
-      font-family: "Inter", system-ui, sans-serif;
+      border: 1px solid var(--border-strong);
+      background: rgba(6, 11, 20, 0.78);
+      color: var(--text);
       font-size: 0.98rem;
       font-weight: 500;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    input[type="text"]::placeholder {
-      color: rgba(151, 169, 196, 0.55);
+    .answer-input::placeholder {
+      color: rgba(143, 162, 191, 0.55);
     }
 
-    input[type="text"]:focus {
-      border-color: #96bdfc;
-      box-shadow: 0 0 0 3px rgba(107, 158, 245, 0.16);
+    .answer-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(107, 158, 255, 0.16);
     }
 
-    .go-btn {
+    /* Revolving Timer */
+    .timer-ring {
+      position: relative;
       flex-shrink: 0;
-      padding: 13px 18px;
-      border: 1px solid rgba(150, 189, 252, 0.45);
-      border-radius: 14px;
-      background: linear-gradient(135deg, #274c77, #3a689c);
-      color: #f8fafc;
-      font-size: 0.62rem;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent-blue) 360deg, rgba(148, 175, 214, 0.14) 0deg);
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .go-btn:hover:not(:disabled) {
-      filter: brightness(1.14);
+    .timer-ring::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+    }
+
+    .timer-ring span {
+      position: relative;
+      z-index: 1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-ring.warning {
+      box-shadow: 0 0 20px rgba(217, 119, 146, 0.45);
+      animation: timerPulse 0.8s ease-in-out infinite;
+    }
+
+    .timer-ring.warning span {
+      color: #f3a4ba;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .submit-btn {
+      flex-shrink: 0;
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(107, 158, 255, 0.45);
+      background: linear-gradient(180deg, #3c6dd1, #2a52a6);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
       transform: translateY(-1px);
     }
 
-    .go-btn:active:not(:disabled) {
+    .submit-btn:active:not(:disabled) {
       transform: translateY(1px);
     }
 
-    .go-btn:disabled {
+    .submit-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .retry-note {
+    .feedback-line {
       margin-top: 10px;
       font-size: 0.82rem;
-      line-height: 1.45;
-      color: #df98aa;
-      min-height: 0;
+      color: #e89ab0;
+      min-height: 1.1em;
     }
 
-    .popup-backdrop {
+    /* Lock-In Pop-Up */
+    .overlay {
       position: fixed;
       inset: 0;
       z-index: 4;
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(4, 9, 18, 0.56);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease;
-    }
-
-    .popup-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .lock-popup {
-      width: 100%;
-      max-width: 450px;
-      background: linear-gradient(160deg, rgba(12, 25, 50, 0.95), rgba(7, 13, 25, 0.97));
-      border: 1px solid rgba(150, 189, 252, 0.42);
-      border-radius: 24px;
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.75);
-      padding: 26px 24px;
-      text-align: center;
-      transform: translateY(14px) scale(0.96);
-      opacity: 0;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-    }
-
-    .popup-backdrop.open .lock-popup {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    .popup-tag {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid currentColor;
-      font-size: 0.5rem;
-      margin-bottom: 14px;
-      background: rgba(16, 32, 62, 0.72);
-    }
-
-    .popup-answer {
-      margin: 0 0 10px;
-      font-size: 1.35rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--text-main);
-    }
-
-    .popup-gain {
-      margin: 0 0 20px;
-      font-size: 0.6rem;
-      line-height: 1.6;
-      color: #96bdfc;
-    }
-
-    .tier-100 { color: #a3c6ff; }
-    .tier-85 { color: #c3a3f5; }
-    .tier-60 { color: #7aa7f5; }
-    .tier-30 { color: #8bc2db; }
-    .tier-15 { color: #de96a8; }
-    .tier-10 { color: #cbd5e1; }
-    .tier-0 { color: #c97389; }
-
-    .next-round-btn {
-      width: 100%;
-      padding: 13px 16px;
-      border: 1px solid rgba(150, 189, 252, 0.45);
-      border-radius: 14px;
-      background: linear-gradient(135deg, #24476e, #366294);
-      color: #f8fafc;
-      font-size: 0.6rem;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
-    }
-
-    .next-round-btn:hover {
-      filter: brightness(1.14);
-      transform: translateY(-1px);
-    }
-
-    .summary-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      display: grid;
-      place-items: center;
-      padding: 16px;
-      background: rgba(4, 9, 18, 0.7);
+      background: rgba(4, 8, 15, 0.52);
       backdrop-filter: blur(5px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.26s ease;
+      transition: opacity 0.22s ease;
     }
 
-    .summary-modal.open {
+    .overlay.open {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .summary-card {
+    .modal-panel {
       width: 100%;
-      max-width: 560px;
-      background: linear-gradient(165deg, rgba(12, 24, 48, 0.96), rgba(6, 12, 24, 0.98));
-      border: 1px solid rgba(150, 189, 252, 0.38);
+      max-width: 440px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
       border-radius: 24px;
-      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.8);
-      padding: 26px 24px;
-      transform: translateY(16px) scale(0.97);
+      padding: 28px 24px 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      text-align: center;
+      transform: translateY(12px) scale(0.97);
       opacity: 0;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
 
-    .summary-modal.open .summary-card {
+    .overlay.open .modal-panel {
       transform: translateY(0) scale(1);
       opacity: 1;
     }
 
-    .summary-card h2 {
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(107, 158, 255, 0.12);
+      border: 1px solid rgba(107, 158, 255, 0.28);
+      color: #b8d1ff;
+      margin-bottom: 14px;
+    }
+
+    .tier-pill.miss {
+      background: rgba(217, 119, 146, 0.12);
+      border-color: rgba(217, 119, 146, 0.3);
+      color: #f3a4ba;
+    }
+
+    .lock-word {
       margin: 0 0 8px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .lock-delta {
+      margin: 0 0 22px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .lock-delta strong {
+      color: var(--accent-blue);
+    }
+
+    .primary-action {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(107, 158, 255, 0.45);
+      background: linear-gradient(180deg, #3c6dd1, #2a52a6);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+    }
+
+    .primary-action:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    /* End-of-Dive Breakdown List */
+    .summary-panel {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 30px 75px rgba(0, 0, 0, 0.78);
+      transform: translateY(14px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .overlay.open .summary-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-header p {
+      margin: 0;
       font-size: 0.84rem;
-      color: #a3c6ff;
+      color: var(--muted);
     }
 
-    .summary-card p {
-      margin: 0 0 16px;
-      font-size: 0.56rem;
-      line-height: 1.6;
-      color: var(--text-dim);
+    .total-badge {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      white-space: nowrap;
     }
 
-    .summary-rows {
+    .round-list {
       list-style: none;
+      margin: 0 0 20px;
       padding: 0;
-      margin: 0 0 18px;
-      max-height: 270px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
     }
 
-    .dive-log-item {
+    .round-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 12px 15px;
+      padding: 12px 14px;
       border-radius: 16px;
-      background: linear-gradient(90deg, rgba(36, 71, 110, 0.32), rgba(124, 92, 153, 0.15));
-      border: 1px solid rgba(150, 189, 252, 0.24);
-      font-size: 0.88rem;
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      transition-delay: var(--delay, 0ms);
+      transform: translateY(8px);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--stagger, 0ms);
     }
 
-    .summary-modal.open .dive-log-item {
+    .overlay.open .round-row {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .dive-log-item.miss-row {
-      border-color: rgba(201, 115, 137, 0.28);
-      background: linear-gradient(90deg, rgba(120, 48, 68, 0.22), rgba(15, 23, 42, 0.42));
+    .round-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .dive-log-badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(36, 71, 110, 0.55);
-      border: 1px solid rgba(150, 189, 252, 0.32);
-      color: #edf2fa;
-      font-size: 0.5rem;
+    .round-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(148, 175, 214, 0.09);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .round-ans {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .dive-log-item.miss-row .dive-log-badge {
-      background: rgba(120, 48, 68, 0.45);
-      border-color: rgba(201, 115, 137, 0.42);
-      color: #ebb2c0;
+    .round-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    @media (max-width: 540px) {
-      .guess-row {
-        flex-wrap: wrap;
+    .round-tier {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #b4c8f0;
+      background: rgba(107, 158, 255, 0.11);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .round-row.missed .round-tier {
+      color: #e89ab0;
+      background: rgba(217, 119, 146, 0.12);
+    }
+
+    .round-meters {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      min-width: 54px;
+      text-align: right;
+    }
+
+    .round-row.missed .round-meters {
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
       }
-      .revolving-timer {
-        order: 2;
+      .stats-group, .controls-group {
+        justify-content: space-between;
       }
-      .go-btn {
-        order: 3;
-      }
-      input[type="text"] {
-        order: 1;
-        flex-basis: 100%;
+      .prompt-card {
+        padding: 18px;
       }
     }
   </style>
@@ -487,286 +551,163 @@
 <body>
   <canvas id="dive-canvas"></canvas>
 
-  <div class="top-bar">
-    <div class="hud-strip px-font">
-      <div id="depth-pill" class="hud-pill">DEPTH<strong id="depth-val">0m</strong></div>
-      <div class="hud-pill">ROUND<strong id="round-val">1/7</strong></div>
-      <div id="best-pill" class="hud-pill">BEST<strong id="best-val">0m</strong></div>
+  <header class="top-bar">
+    <div class="stats-group">
+      <div class="stat-item depth">DEPTH <strong id="depth-val">0m</strong></div>
+      <div class="stat-item">ROUND <strong id="round-val">1/7</strong></div>
+      <div class="stat-item record">BEST <strong id="best-val">0m</strong></div>
     </div>
 
-    <div class="ctrl-strip px-font">
-      <button id="mode-dive" class="px-btn active" type="button">7-DIVE</button>
-      <button id="mode-endless" class="px-btn" type="button">INFINITE</button>
-      <button id="timer-toggle" class="px-btn" type="button">TIMER:ON</button>
-      <button id="sfx-toggle" class="px-btn" type="button">SFX:ON</button>
+    <div class="controls-group">
+      <button id="mode-dive" class="chip-btn active" type="button">7-Dive</button>
+      <button id="mode-endless" class="chip-btn" type="button">Infinite</button>
+      <button id="timer-toggle" class="chip-btn" type="button">Timer: On</button>
+      <button id="sfx-toggle" class="chip-btn" type="button">Sound: On</button>
     </div>
-  </div>
+  </header>
 
-  <main id="round-dock" class="round-dock">
-    <h1 id="prompt-text" class="prompt-line px-font">Loading trench dive...</h1>
+  <main class="stage">
+    <section id="prompt-card" class="prompt-card">
+      <div class="prompt-kicker">Daily Trivia Dive</div>
+      <h1 id="prompt-text" class="prompt-title">Loading prompt...</h1>
 
-    <form id="guess-form" class="guess-row" novalidate>
-      <input id="guess-input" type="text" placeholder="Type your answer (typos forgiven)..." autocomplete="off" />
-      <div id="revolving-timer" class="revolving-timer px-font">
-        <span id="timer-val">25s</span>
-      </div>
-      <button id="guess-btn" class="go-btn px-font" type="submit">TRY</button>
-    </form>
+      <form id="guess-form" class="input-bar" novalidate>
+        <input id="guess-input" class="answer-input" type="text" placeholder="Enter an answer..." autocomplete="off" />
+        <div id="timer-ring" class="timer-ring">
+          <span id="timer-val">25s</span>
+        </div>
+        <button id="guess-btn" class="submit-btn" type="submit">Dive</button>
+      </form>
 
-    <div id="retry-note" class="retry-note"></div>
+      <div id="feedback-line" class="feedback-line"></div>
+    </section>
   </main>
 
-  <div id="popup-backdrop" class="popup-backdrop">
-    <div id="lock-popup" class="lock-popup">
-      <div id="popup-tag" class="popup-tag px-font">LOCKED IN</div>
-      <h2 id="popup-answer" class="popup-answer">—</h2>
-      <p id="popup-gain" class="popup-gain px-font">+0m</p>
-      <button id="next-btn" class="next-round-btn px-font" type="button">NEXT ROUND &gt;&gt;</button>
+  <!-- Lock-In Pop-Up -->
+  <div id="lock-overlay" class="overlay">
+    <div class="modal-panel">
+      <div id="tier-pill" class="tier-pill">LOCKED IN</div>
+      <h2 id="lock-word" class="lock-word">—</h2>
+      <p id="lock-delta" class="lock-delta">+0m</p>
+      <button id="next-btn" class="primary-action" type="button">Next prompt</button>
     </div>
   </div>
 
-  <section id="summary-modal" class="summary-modal">
-    <div class="summary-card">
-      <h2 id="summary-title" class="px-font">TRENCH LOG COMPLETE</h2>
-      <p id="summary-depth" class="px-font">Reached 0m</p>
-      <ul id="summary-rows" class="summary-rows"></ul>
-      <button id="restart-btn" class="go-btn px-font" style="width: 100%;" type="button">DIVE AGAIN</button>
+  <!-- End-of-Dive Breakdown -->
+  <div id="summary-overlay" class="overlay">
+    <div class="summary-panel">
+      <div class="summary-header">
+        <div>
+          <h2>Dive Summary</h2>
+          <p id="summary-sub">7 rounds completed</p>
+        </div>
+        <div id="summary-total" class="total-badge">0m</div>
+      </div>
+      <ul id="summary-list" class="round-list"></ul>
+      <button id="restart-btn" class="primary-action" type="button">Dive again</button>
     </div>
-  </section>
+  </div>
 
   <script>
     // ==========================================================
-    // 1. HIGH-DPI SMOOTH TRENCH CANVAS (NO CHUNKY PIXELATION)
+    // 1. CLEAN DEEP-SEA DIVE CANVAS
     // ==========================================================
     const canvas = document.getElementById("dive-canvas");
     const ctx = canvas.getContext("2d");
 
-    let viewW = window.innerWidth;
-    let viewH = window.innerHeight;
+    let w = window.innerWidth;
+    let h = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    function resizeWorld() {
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
+    function resizeCanvas() {
+      w = window.innerWidth;
+      h = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(viewW * dpr);
-      canvas.height = Math.floor(viewH * dpr);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener("resize", resizeWorld);
-    resizeWorld();
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
 
     let visualDepth = 0;
     let targetDepth = 0;
-    let dropSpeed = 0;
+    let dropImpulse = 0;
     let displayedMeters = 0;
     let depthMeters = 0;
     let subNudge = 0;
-    let tick = 0;
+    let frame = 0;
 
-    const particles = Array.from({ length: 65 }, () => ({
+    const specks = Array.from({ length: 55 }, () => ({
       x: Math.random() * 1920,
       y: Math.random() * 1080,
-      r: 1 + Math.random() * 2.2,
-      speed: 0.35 + Math.random() * 0.65,
-      alpha: 0.14 + Math.random() * 0.28
+      r: 0.9 + Math.random() * 1.8,
+      speed: 0.25 + Math.random() * 0.55,
+      a: 0.1 + Math.random() * 0.22
     }));
 
-    const jellies = Array.from({ length: 7 }, (_, i) => ({
-      xRatio: 0.2 + ((i * 0.11) % 0.6),
-      yOffset: i * 190,
-      radius: 10 + (i % 3) * 4,
-      hue: i % 2 === 0 ? "rgba(125, 169, 245, 0.24)" : "rgba(196, 115, 137, 0.22)"
-    }));
-
-    function triggerDiveDrop(metersGained) {
-      targetDepth += Math.max(120, metersGained * 0.9);
-      dropSpeed = Math.min(26, 11 + metersGained * 0.02);
+    function dropSub(meters) {
+      targetDepth += Math.max(90, meters * 0.75);
+      dropImpulse = Math.min(20, 8.5 + meters * 0.015);
     }
 
-    function drawSubmarine(cx, cy) {
-      const bob = Math.sin(tick * 0.05) * 5;
-      const pitch = Math.min(0.14, dropSpeed * 0.006);
-      const shakeX = subNudge > 0 ? Math.sin(tick * 1.1) * 4 : 0;
+    function drawSub(cx, cy) {
+      const hover = Math.sin(frame * 0.045) * 4.5;
+      const pitch = Math.min(0.11, dropImpulse * 0.005);
+      const shake = subNudge > 0 ? Math.sin(frame * 1.1) * 3.5 : 0;
 
       ctx.save();
-      ctx.translate(cx + shakeX, cy + bob);
+      ctx.translate(cx + shake, cy + hover);
       ctx.rotate(pitch);
 
-      // Soft ambient aura around sub
-      const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 88);
-      glow.addColorStop(0, "rgba(125, 169, 245, 0.18)");
-      glow.addColorStop(1, "rgba(125, 169, 245, 0)");
-      ctx.fillStyle = glow;
+      const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 76);
+      halo.addColorStop(0, "rgba(107, 158, 255, 0.16)");
+      halo.addColorStop(1, "rgba(107, 158, 255, 0)");
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.arc(0, 0, 76, 0, Math.PI * 2);
       ctx.fill();
 
-      // Forward searchlight beam
-      const beam = ctx.createLinearGradient(34, 0, 145, 0);
-      beam.addColorStop(0, "rgba(163, 198, 255, 0.22)");
-      beam.addColorStop(1, "rgba(163, 198, 255, 0)");
-      ctx.fillStyle = beam;
+      // Rear fin & rotor
+      ctx.fillStyle = "#567ec4";
+      ctx.fillRect(-38, -6, 6, 12);
+
+      // Tower
+      ctx.fillStyle = "#4b72b5";
       ctx.beginPath();
-      ctx.moveTo(34, -4);
-      ctx.lineTo(145, -28);
-      ctx.lineTo(145, 28);
-      ctx.lineTo(34, 6);
-      ctx.closePath();
+      ctx.roundRect(-8, -19, 16, 9, 4);
       ctx.fill();
 
-      // Rear propeller blades
-      const bladeH = Math.max(2, Math.abs(Math.cos(tick * 0.35)) * 12);
-      ctx.fillStyle = "#96bdfc";
-      ctx.fillRect(-44, -bladeH / 2, 4, bladeH);
-
-      // Conning tower
-      ctx.fillStyle = "#4b77ab";
+      // Hull
+      const bodyGrad = ctx.createLinearGradient(0, -11, 0, 12);
+      bodyGrad.addColorStop(0, "#7ea8f5");
+      bodyGrad.addColorStop(0.6, "#3b62a6");
+      bodyGrad.addColorStop(1, "#233c6b");
+      ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.roundRect(-10, -22, 20, 12, 5);
+      ctx.roundRect(-34, -10, 68, 20, 10);
       ctx.fill();
 
-      // Main hull (muted slate-cobalt & dusty berry trim)
-      const hullGrad = ctx.createLinearGradient(0, -14, 0, 16);
-      hullGrad.addColorStop(0, "#769fe0");
-      hullGrad.addColorStop(0.55, "#365e8c");
-      hullGrad.addColorStop(1, "#223b5c");
-      ctx.fillStyle = hullGrad;
-      ctx.beginPath();
-      ctx.roundRect(-38, -13, 76, 26, 13);
-      ctx.fill();
+      // Subtle rose-berry stripe
+      ctx.fillStyle = "rgba(217, 119, 146, 0.72)";
+      ctx.fillRect(-22, 2, 44, 3);
 
-      // Muted berry accent stripe
-      ctx.fillStyle = "#a64d63";
+      // Window
+      ctx.fillStyle = "#0b172b";
       ctx.beginPath();
-      ctx.roundRect(-28, 2, 56, 5, 2.5);
+      ctx.arc(13, -1, 5.5, 0, Math.PI * 2);
       ctx.fill();
-
-      // Porthole window
-      ctx.fillStyle = "#11223b";
+      ctx.fillStyle = "#c8dcff";
       ctx.beginPath();
-      ctx.arc(14, -2, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#b8d4ff";
-      ctx.beginPath();
-      ctx.arc(14, -2, 5, 0, Math.PI * 2);
+      ctx.arc(13, -1, 3.3, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
       if (subNudge > 0) subNudge--;
     }
 
-    function drawTrenchEnvironment() {
-      const canyonNarrow = Math.min(1, 0.25 + depthMeters / 2400);
-      const baseWall = Math.max(48, viewW * 0.19 * canyonNarrow);
-      const segH = 90;
-      const scroll = ((visualDepth % segH) + segH) % segH;
-      const startIdx = Math.floor(-visualDepth / segH);
-
-      // Left and right sculpted trench walls
-      for (const side of [-1, 1]) {
-        ctx.beginPath();
-        if (side === -1) {
-          ctx.moveTo(0, -segH);
-          for (let i = -1; i <= Math.ceil(viewH / segH) + 2; i++) {
-            const idx = startIdx + i;
-            const curve = Math.sin(idx * 0.72) * 24 + Math.cos(idx * 1.4) * 10;
-            const x = Math.max(24, baseWall + curve);
-            const y = i * segH + scroll;
-            ctx.lineTo(x, y);
-          }
-          ctx.lineTo(0, viewH + segH);
-        } else {
-          ctx.moveTo(viewW, -segH);
-          for (let i = -1; i <= Math.ceil(viewH / segH) + 2; i++) {
-            const idx = startIdx + i;
-            const curve = Math.sin(idx * 0.72 + 1.8) * 24 + Math.cos(idx * 1.2) * 10;
-            const x = Math.min(viewW - 24, viewW - baseWall + curve);
-            const y = i * segH + scroll;
-            ctx.lineTo(x, y);
-          }
-          ctx.lineTo(viewW, viewH + segH);
-        }
-        ctx.closePath();
-
-        const wallGrad = ctx.createLinearGradient(
-          side === -1 ? 0 : viewW,
-          0,
-          side === -1 ? baseWall + 30 : viewW - baseWall - 30,
-          0
-        );
-        wallGrad.addColorStop(0, "#070e1d");
-        wallGrad.addColorStop(0.7, "#112240");
-        wallGrad.addColorStop(1, "#1b335c");
-        ctx.fillStyle = wallGrad;
-        ctx.fill();
-
-        ctx.strokeStyle = "rgba(125, 169, 245, 0.22)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // Soft coral fronds & glowing polyps along the trench walls
-      for (let i = -1; i <= Math.ceil(viewH / segH) + 1; i++) {
-        const idx = startIdx + i;
-        const y = i * segH + scroll + 42;
-        const sway = Math.sin(tick * 0.035 + idx) * 4;
-
-        // Left coral
-        const lx = Math.max(28, baseWall + Math.sin(idx * 0.72) * 24) - 4;
-        ctx.strokeStyle = idx % 2 === 0 ? "#b85d75" : "#6b8fd6";
-        ctx.lineWidth = 3;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(lx, y);
-        ctx.quadraticCurveTo(lx + 10, y - 10, lx + 16 + sway, y - 18);
-        ctx.stroke();
-
-        ctx.fillStyle = idx % 2 === 0 ? "#dea0b0" : "#9ec0ff";
-        ctx.beginPath();
-        ctx.arc(lx + 16 + sway, y - 18, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Right coral
-        const rx = Math.min(viewW - 28, viewW - baseWall + Math.sin(idx * 0.72 + 1.8) * 24) + 4;
-        ctx.strokeStyle = idx % 2 === 0 ? "#6b8fd6" : "#b85d75";
-        ctx.beginPath();
-        ctx.moveTo(rx, y + 16);
-        ctx.quadraticCurveTo(rx - 10, y + 6, rx - 16 - sway, y - 2);
-        ctx.stroke();
-
-        ctx.fillStyle = idx % 2 === 0 ? "#9ec0ff" : "#dea0b0";
-        ctx.beginPath();
-        ctx.arc(rx - 16 - sway, y - 2, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Subtle depth tick lines in open trench
-        if (Math.abs(idx) % 4 === 0) {
-          ctx.strokeStyle = "rgba(150, 189, 252, 0.12)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(lx + 14, y);
-          ctx.lineTo(lx + 26, y);
-          ctx.moveTo(rx - 14, y);
-          ctx.lineTo(rx - 26, y);
-          ctx.stroke();
-        }
-      }
-
-      // Drifting ambient jellies in background
-      for (const j of jellies) {
-        const jy = ((j.yOffset + visualDepth * 0.35 + Math.sin(tick * 0.02 + j.yOffset) * 14) % (viewH + 120) + (viewH + 120)) % (viewH + 120) - 60;
-        const jx = viewW * j.xRatio + Math.cos(tick * 0.018 + j.yOffset) * 18;
-        ctx.fillStyle = j.hue;
-        ctx.beginPath();
-        ctx.arc(jx, jy, j.radius, Math.PI, 0);
-        ctx.fill();
-      }
-    }
-
-    function renderDive() {
-      tick++;
+    function renderFrame() {
+      frame++;
 
       const diff = targetDepth - visualDepth;
       if (Math.abs(diff) > 0.08) {
@@ -774,7 +715,7 @@
       } else {
         visualDepth = targetDepth;
       }
-      dropSpeed *= 0.93;
+      dropImpulse *= 0.93;
 
       if (displayedMeters !== depthMeters) {
         const mDiff = depthMeters - displayedMeters;
@@ -782,41 +723,47 @@
         depthEl.textContent = `${displayedMeters}m`;
       }
 
-      // Rich deep-sea gradient shifting from twilight cobalt to abyssal plum-indigo
-      const d = Math.min(1, depthMeters / 3500);
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
-      bgGrad.addColorStop(0, `rgb(${Math.round(13 * (1 - d) + 5 * d)}, ${Math.round(31 * (1 - d) + 10 * d)}, ${Math.round(72 * (1 - d) + 26 * d)})`);
-      bgGrad.addColorStop(0.55, `rgb(${Math.round(18 * (1 - d) + 9 * d)}, ${Math.round(20 * (1 - d) + 8 * d)}, ${Math.round(52 * (1 - d) + 24 * d)})`);
-      bgGrad.addColorStop(1, `rgb(${Math.round(25 * (1 - d) + 12 * d)}, ${Math.round(12 * (1 - d) + 6 * d)}, ${Math.round(34 * (1 - d) + 18 * d)})`);
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, viewW, viewH);
+      const depthFactor = Math.min(1, depthMeters / 3500);
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, `rgb(${Math.round(11 * (1 - depthFactor) + 5 * depthFactor)}, ${Math.round(24 * (1 - depthFactor) + 10 * depthFactor)}, ${Math.round(48 * (1 - depthFactor) + 22 * depthFactor)})`);
+      grad.addColorStop(1, `rgb(${Math.round(16 * (1 - depthFactor) + 8 * depthFactor)}, ${Math.round(13 * (1 - depthFactor) + 7 * depthFactor)}, ${Math.round(32 * (1 - depthFactor) + 17 * depthFactor)})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
 
-      drawTrenchEnvironment();
-
-      // Marine snow / bubbles
-      const boost = 1 + Math.min(4, dropSpeed * 0.25);
-      for (const p of particles) {
-        p.y -= p.speed * boost;
-        if (p.y < -10) {
-          p.y = viewH + 10;
-          p.x = Math.random() * viewW;
-        }
-        ctx.fillStyle = `rgba(176, 206, 255, ${p.alpha})`;
+      // Subtle depth lines passing by
+      const step = 120;
+      const offset = ((visualDepth % step) + step) % step;
+      ctx.strokeStyle = "rgba(148, 175, 214, 0.06)";
+      ctx.lineWidth = 1;
+      for (let y = offset; y < h; y += step) {
         ctx.beginPath();
-        ctx.arc(p.x % viewW, p.y, p.r, 0, Math.PI * 2);
+        ctx.moveTo(w * 0.15, y);
+        ctx.lineTo(w * 0.85, y);
+        ctx.stroke();
+      }
+
+      // Drifting particles
+      const speedMult = 1 + Math.min(3.5, dropImpulse * 0.22);
+      for (const s of specks) {
+        s.y -= s.speed * speedMult;
+        if (s.y < -8) {
+          s.y = h + 8;
+          s.x = Math.random() * w;
+        }
+        ctx.fillStyle = `rgba(184, 210, 255, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x % w, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const dropOffset = Math.min(48, dropSpeed * 1.9);
-      const subX = viewW * 0.5;
-      const subY = Math.max(110, Math.min(viewH * 0.44, viewH * 0.34 + dropOffset + Math.sin(tick * 0.03) * 8));
-      drawSubmarine(subX, subY);
+      const dropShift = Math.min(38, dropImpulse * 1.6);
+      drawSub(w * 0.5, Math.max(105, Math.min(h * 0.42, h * 0.34 + dropShift)));
 
-      requestAnimationFrame(renderDive);
+      requestAnimationFrame(renderFrame);
     }
 
     // ==========================================================
-    // 2. CSV PARSER + BONUS ANSWERS + TYPO TOLERANCE
+    // 2. DATA + TYPO-FORGIVING MATCHING
     // ==========================================================
     const CSV_URL =
       "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_answers.csv";
@@ -984,7 +931,7 @@
     }
 
     // ==========================================================
-    // 3. ROUND GAMEPLAY + SMOOTH POP-UPS
+    // 3. GAME STATE & UI
     // ==========================================================
     let pool = [...BACKUP_PROMPTS];
     let mode = "dive";
@@ -1005,26 +952,29 @@
     const depthEl = document.getElementById("depth-val");
     const roundEl = document.getElementById("round-val");
     const bestEl = document.getElementById("best-val");
-    const bestPill = document.getElementById("best-pill");
-    const revolvingTimerEl = document.getElementById("revolving-timer");
-    const timerValEl = document.getElementById("timer-val");
-    const dockEl = document.getElementById("round-dock");
-    const promptEl = document.getElementById("prompt-text");
-    const formEl = document.getElementById("guess-form");
-    const inputEl = document.getElementById("guess-input");
+    const timerRing = document.getElementById("timer-ring");
+    const timerVal = document.getElementById("timer-val");
+    const promptCard = document.getElementById("prompt-card");
+    const promptText = document.getElementById("prompt-text");
+    const guessForm = document.getElementById("guess-form");
+    const guessInput = document.getElementById("guess-input");
     const guessBtn = document.getElementById("guess-btn");
-    const retryEl = document.getElementById("retry-note");
-    const popupBackdrop = document.getElementById("popup-backdrop");
-    const popupTag = document.getElementById("popup-tag");
-    const popupAnswer = document.getElementById("popup-answer");
-    const popupGain = document.getElementById("popup-gain");
+    const feedbackLine = document.getElementById("feedback-line");
+    const lockOverlay = document.getElementById("lock-overlay");
+    const tierPill = document.getElementById("tier-pill");
+    const lockWord = document.getElementById("lock-word");
+    const lockDelta = document.getElementById("lock-delta");
     const nextBtn = document.getElementById("next-btn");
-    const summaryModal = document.getElementById("summary-modal");
+    const summaryOverlay = document.getElementById("summary-overlay");
+    const summarySub = document.getElementById("summary-sub");
+    const summaryTotal = document.getElementById("summary-total");
+    const summaryList = document.getElementById("summary-list");
+    const restartBtn = document.getElementById("restart-btn");
 
     bestEl.textContent = `${bestDepth}m`;
-    renderDive();
+    renderFrame();
 
-    function beep(notes) {
+    function playTone(notes) {
       if (!sfxOn) return;
       try {
         const ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -1034,7 +984,7 @@
           const g = ac.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(f, t);
-          g.gain.setValueAtTime(0.08, t);
+          g.gain.setValueAtTime(0.075, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + d);
           osc.connect(g);
           g.connect(ac.destination);
@@ -1048,7 +998,6 @@
     function matchAnswer(answers, rawGuess) {
       const clean = norm(rawGuess);
       if (!clean) return null;
-
       if (answers[clean]) return answers[clean];
 
       let bestFuzzy = null;
@@ -1071,10 +1020,8 @@
         let bestWordMatch = null;
         for (const [key, val] of Object.entries(answers)) {
           const kWords = key.split(" ");
-          const allWordsOk = gWords.every((gw) =>
-            kWords.some((kw) => wordsForgivingMatch(gw, kw))
-          );
-          if (allWordsOk && (!bestWordMatch || val.points > bestWordMatch.points)) {
+          const ok = gWords.every((gw) => kWords.some((kw) => wordsForgivingMatch(gw, kw)));
+          if (ok && (!bestWordMatch || val.points > bestWordMatch.points)) {
             bestWordMatch = val;
           }
         }
@@ -1084,17 +1031,7 @@
       return null;
     }
 
-    function tierClass(pts) {
-      if (pts >= 100) return "tier-100";
-      if (pts >= 85) return "tier-85";
-      if (pts >= 60) return "tier-60";
-      if (pts >= 30) return "tier-30";
-      if (pts >= 15) return "tier-15";
-      if (pts >= 10) return "tier-10";
-      return "tier-0";
-    }
-
-    function nextPrompt() {
+    function pickPrompt() {
       if (usedIdx.size >= pool.length) usedIdx.clear();
       let i;
       do { i = Math.floor(Math.random() * pool.length); } while (usedIdx.has(i));
@@ -1102,38 +1039,33 @@
       return pool[i];
     }
 
-    function updateClock() {
+    function renderTimer() {
       if (!timerOn) {
-        timerValEl.textContent = "∞";
-        revolvingTimerEl.style.background =
-          "conic-gradient(#7aa7f5 360deg, rgba(125, 169, 245, 0.14) 0deg)";
-        revolvingTimerEl.classList.remove("warning");
+        timerVal.textContent = "∞";
+        timerRing.style.background = "conic-gradient(#6b9eff 360deg, rgba(148, 175, 214, 0.14) 0deg)";
+        timerRing.classList.remove("warning");
         return;
       }
-
-      const ratio = Math.max(0, timeLeft / ROUND_SECONDS);
-      const deg = Math.round(ratio * 360);
-      const isWarn = timeLeft <= 5 && !locked;
-      const ringColor = isWarn ? "#c97389" : "#7aa7f5";
-
-      timerValEl.textContent = `${timeLeft}s`;
-      revolvingTimerEl.style.background =
-        `conic-gradient(${ringColor} ${deg}deg, rgba(125, 169, 245, 0.14) ${deg}deg)`;
-      revolvingTimerEl.classList.toggle("warning", isWarn);
+      const deg = Math.round(Math.max(0, timeLeft / ROUND_SECONDS) * 360);
+      const warn = timeLeft <= 5 && !locked;
+      const color = warn ? "#d97792" : "#6b9eff";
+      timerVal.textContent = `${timeLeft}s`;
+      timerRing.style.background = `conic-gradient(${color} ${deg}deg, rgba(148, 175, 214, 0.14) ${deg}deg)`;
+      timerRing.classList.toggle("warning", warn);
     }
 
-    function startTimerLoop() {
+    function runTimer() {
       clearInterval(timerId);
       if (!timerOn || locked) {
-        updateClock();
+        renderTimer();
         return;
       }
-      updateClock();
+      renderTimer();
       timerId = setInterval(() => {
         timeLeft -= 1;
-        updateClock();
+        renderTimer();
         if (timeLeft <= 5 && timeLeft > 0) {
-          beep([[740, 0.06]]);
+          playTone([[740, 0.055]]);
         }
         if (timeLeft <= 0) {
           lockRound(null, true);
@@ -1141,35 +1073,35 @@
       }, 1000);
     }
 
-    function startRound() {
+    function beginRound() {
       clearInterval(timerId);
-      activePrompt = nextPrompt();
+      activePrompt = pickPrompt();
       locked = false;
       tried = [];
 
       roundEl.textContent = mode === "dive" ? `${round}/${MAX_ROUNDS}` : `${round}`;
-      promptEl.textContent = activePrompt.prompt;
+      promptText.textContent = activePrompt.prompt;
 
-      inputEl.value = "";
-      inputEl.disabled = false;
+      guessInput.value = "";
+      guessInput.disabled = false;
       guessBtn.disabled = false;
-      retryEl.textContent = "";
-      popupBackdrop.classList.remove("open");
-      inputEl.focus();
+      feedbackLine.textContent = "";
+      lockOverlay.classList.remove("open");
+      guessInput.focus();
 
       timeLeft = ROUND_SECONDS;
-      startTimerLoop();
+      runTimer();
     }
 
-    function lockRound(hit, timeout) {
+    function lockRound(hit, timedOut) {
       if (locked) return;
       locked = true;
       clearInterval(timerId);
-      revolvingTimerEl.classList.remove("warning");
+      timerRing.classList.remove("warning");
 
-      inputEl.disabled = true;
+      guessInput.disabled = true;
       guessBtn.disabled = true;
-      retryEl.textContent = "";
+      feedbackLine.textContent = "";
 
       const pts = hit ? hit.points : 0;
       const meters = pts * 10;
@@ -1178,45 +1110,43 @@
       if (depthMeters > bestDepth) {
         bestDepth = depthMeters;
         bestEl.textContent = `${bestDepth}m`;
-        bestPill.classList.add("record-flash");
-        setTimeout(() => bestPill.classList.remove("record-flash"), 900);
         localStorage.setItem("deep_dive_best_m", String(bestDepth));
       }
 
-      const tCls = tierClass(pts);
-      popupTag.className = `popup-tag px-font ${tCls}`;
-
       if (hit && pts > 0) {
-        triggerDiveDrop(meters);
-        beep(pts >= 85 ? [[440, 0.09], [554, 0.09], [659, 0.09], [880, 0.22]] : [[392, 0.09], [587, 0.15]]);
-        popupTag.textContent = `LOCKED IN // ${hit.tier.toUpperCase()}`;
-        popupAnswer.textContent = hit.label;
-        popupGain.textContent = `${pts} PTS • +${meters}m DROP`;
+        dropSub(meters);
+        playTone(pts >= 85 ? [[440, 0.08], [554, 0.08], [659, 0.08], [880, 0.2]] : [[392, 0.08], [587, 0.14]]);
+        tierPill.className = "tier-pill";
+        tierPill.textContent = `${hit.tier} · ${pts} pts`;
+        lockWord.textContent = hit.label;
+        lockDelta.innerHTML = `Sank <strong>+${meters}m</strong>`;
       } else {
-        subNudge = 16;
-        beep([[220, 0.12], [165, 0.18]]);
-        popupTag.textContent = timeout ? "TIME EXPIRED" : "NO MATCH";
-        popupAnswer.textContent = "—";
-        popupGain.textContent = "+0m DROP";
+        subNudge = 14;
+        playTone([[220, 0.11], [165, 0.16]]);
+        tierPill.className = "tier-pill miss";
+        tierPill.textContent = timedOut ? "Time up" : "No match";
+        lockWord.textContent = "—";
+        lockDelta.innerHTML = "<strong>+0m</strong> this round";
       }
 
-      nextBtn.textContent = (mode === "dive" && round >= MAX_ROUNDS) ? "SEE SUMMARY >>" : "NEXT ROUND >>";
-      popupBackdrop.classList.add("open");
+      nextBtn.textContent = (mode === "dive" && round >= MAX_ROUNDS) ? "View summary" : "Next prompt";
+      lockOverlay.classList.add("open");
       setTimeout(() => nextBtn.focus(), 40);
+
       history.push({
-        guess: hit ? hit.label : "MISS",
-        tier: hit ? hit.tier.toUpperCase() : "0 PTS",
+        label: hit ? hit.label : "No match",
+        tier: hit ? hit.tier : (timedOut ? "Time up" : "0 pts"),
         meters,
-        isHit: Boolean(hit && pts > 0)
+        hit: Boolean(hit && pts > 0)
       });
     }
 
-    formEl.addEventListener("submit", (e) => {
+    guessForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (locked) return;
-      const clean = norm(inputEl.value);
+      const clean = norm(guessInput.value);
       if (!clean) {
-        inputEl.focus();
+        guessInput.focus();
         return;
       }
 
@@ -1225,89 +1155,97 @@
         lockRound(hit, false);
       } else {
         if (!tried.includes(clean)) tried.push(clean);
-        dockEl.classList.remove("nudge");
-        void dockEl.offsetWidth;
-        dockEl.classList.add("nudge");
-        beep([[240, 0.08]]);
-        retryEl.textContent = `Try again (${tried.join(", ")})`;
-        inputEl.value = "";
-        inputEl.focus();
+        promptCard.classList.remove("nudge");
+        void promptCard.offsetWidth;
+        promptCard.classList.add("nudge");
+        playTone([[240, 0.07]]);
+        feedbackLine.textContent = `Not on the sheet: ${tried.join(", ")}`;
+        guessInput.value = "";
+        guessInput.focus();
       }
     });
 
-    function openAnimatedSummary() {
+    function showSummary() {
       clearInterval(timerId);
-      beep([[392, 0.08], [494, 0.08], [587, 0.08], [784, 0.22]]);
-      document.getElementById("summary-depth").textContent = `TRENCH DEPTH: ${depthMeters}m`;
-      const rows = document.getElementById("summary-rows");
-      rows.innerHTML = "";
-      history.forEach((h, i) => {
+      playTone([[392, 0.08], [494, 0.08], [587, 0.08], [784, 0.2]]);
+      summarySub.textContent = `${history.length} rounds dived`;
+      summaryTotal.textContent = `${depthMeters}m`;
+      summaryList.innerHTML = "";
+
+      history.forEach((item, idx) => {
         const li = document.createElement("li");
-        li.className = `dive-log-item${h.isHit ? "" : " miss-row"}`;
-        li.style.setProperty("--delay", `${i * 75}ms`);
+        li.className = `round-row${item.hit ? "" : " missed"}`;
+        li.style.setProperty("--stagger", `${idx * 65}ms`);
         li.innerHTML = `
-          <span>R${i + 1}: ${h.guess} <small style="color:#96bdfc; font-weight:500;">[${h.tier}]</small></span>
-          <span class="dive-log-badge px-font">+${h.meters}m</span>
+          <div class="round-left">
+            <span class="round-num">0${idx + 1}</span>
+            <span class="round-ans">${item.label}</span>
+          </div>
+          <div class="round-right">
+            <span class="round-tier">${item.tier}</span>
+            <span class="round-meters">+${item.meters}m</span>
+          </div>
         `;
-        rows.appendChild(li);
+        summaryList.appendChild(li);
       });
-      summaryModal.classList.add("open");
+
+      summaryOverlay.classList.add("open");
     }
 
-    function advanceFromPopup() {
-      if (!popupBackdrop.classList.contains("open")) return;
-      popupBackdrop.classList.remove("open");
+    function handleNext() {
+      if (!lockOverlay.classList.contains("open")) return;
+      lockOverlay.classList.remove("open");
       if (mode === "dive" && round >= MAX_ROUNDS) {
-        setTimeout(openAnimatedSummary, 160);
+        setTimeout(showSummary, 150);
       } else {
         round += 1;
-        startRound();
+        beginRound();
       }
     }
 
-    nextBtn.addEventListener("click", advanceFromPopup);
+    nextBtn.addEventListener("click", handleNext);
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && popupBackdrop.classList.contains("open")) {
+      if (e.key === "Enter" && lockOverlay.classList.contains("open")) {
         e.preventDefault();
-        advanceFromPopup();
+        handleNext();
       }
     });
 
-    function reset(newMode) {
-      if (newMode) mode = newMode;
+    function resetGame(nextMode) {
+      if (nextMode) mode = nextMode;
       document.getElementById("mode-dive").classList.toggle("active", mode === "dive");
       document.getElementById("mode-endless").classList.toggle("active", mode === "endless");
-      summaryModal.classList.remove("open");
-      popupBackdrop.classList.remove("open");
+      summaryOverlay.classList.remove("open");
+      lockOverlay.classList.remove("open");
       round = 1;
       depthMeters = 0;
       displayedMeters = 0;
       visualDepth = 0;
       targetDepth = 0;
-      dropSpeed = 0;
+      dropImpulse = 0;
       history = [];
       usedIdx.clear();
       depthEl.textContent = "0m";
-      startRound();
+      beginRound();
     }
 
-    document.getElementById("mode-dive").addEventListener("click", () => reset("dive"));
-    document.getElementById("mode-endless").addEventListener("click", () => reset("endless"));
-    document.getElementById("restart-btn").addEventListener("click", () => reset(mode));
+    document.getElementById("mode-dive").addEventListener("click", () => resetGame("dive"));
+    document.getElementById("mode-endless").addEventListener("click", () => resetGame("endless"));
+    restartBtn.addEventListener("click", () => resetGame(mode));
 
     document.getElementById("timer-toggle").addEventListener("click", (e) => {
       timerOn = !timerOn;
-      e.target.textContent = timerOn ? "TIMER:ON" : "TIMER:OFF";
-      startTimerLoop();
+      e.target.textContent = timerOn ? "Timer: On" : "Timer: Off";
+      runTimer();
     });
 
     document.getElementById("sfx-toggle").addEventListener("click", (e) => {
       sfxOn = !sfxOn;
-      e.target.textContent = sfxOn ? "SFX:ON" : "SFX:OFF";
+      e.target.textContent = sfxOn ? "Sound: On" : "Sound: Off";
     });
 
-    (async function boot() {
+    (async function init() {
       try {
         const res = await fetch(CSV_URL);
         if (res.ok) {
@@ -1315,8 +1253,9 @@
           if (parsed.length > 0) pool = parsed;
         }
       } catch (err) {}
-      startRound();
+      beginRound();
     })();
   </script>
 </body>
 </html>
+
